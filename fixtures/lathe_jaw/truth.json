@@ -4,18 +4,39 @@
   "assembly_path_env": "AUTOMATE_LATHE",
   "assembly_path_default": "/Users/sidgraph/cad_design/lathe-wm290-1.snapshot.7/WM290V_RedrawStart.stp",
   "extract_instance": "TOS Svitavy 125.1/Assem1.1/Jaw 1 Internal.1",
-  "faces": [22, 23, 25, 29, 31, 32],
+  "faces": [
+    22,
+    23,
+    25,
+    29,
+    31,
+    32
+  ],
   "expected": [
-    {"instance": "TOS Svitavy 125.1/Assem1.1/Main Body.1", "count": 3, "verdict": "SLIDING_FIT", "motion": "PRISMATIC"}
+    {
+      "instance": "TOS Svitavy 125.1/Assem1.1/Main Body.1",
+      "count": 3,
+      "verdict": "SLIDING_FIT",
+      "motion": "PRISMATIC"
+    }
   ],
   "forbidden": [],
   "self_instance": "TOS Svitavy 125.1/Assem1.1/Jaw 1 Internal.1",
   "seed": null,
   "selection": "Jaw 1 planes that coincide (opposed, gap 0, overlap >= 0.5) with Main Body.1 in situ: 22/32 (z = +-8, slot walls, ov 0.86) and the T-guide flanges 23/25/29/31 (x = 7 and 0, ov 0.75). Left out: 26/27 (gap 0 but ov 0.32 < overlap_min) and 21/41/61/65 (0.2 mm gap, scroll-side lands).",
   "observed": {
-    "status": "NO_MATCH", "matches": 0, "self_check": "fail", "runtime_s": 188,
-    "rejected": {"INCOMPLETE_COVERAGE": 103609, "INTERFERENCE": 575, "RELATION_MISMATCH": 117, "LOW_OVERLAP": 72, "GAP_OUT_OF_BAND": 29},
-    "cause": "search.complete adds every parallel target plane within tol = 2 g_max + lin_tol (3.2 mm for L = 53 mm) as a counterpart: the body slot is stepped, so node 22 gets 406 (gap 0) and 408 (2.7 mm away), node 23 gets 407 and 448 (2.3 mm), node 31 gets 403 and 485. The pose is then least-squares solved over all of them and the analytic check fails (gap_min -0.77 mm < -i_max at the in-situ slot; -0.9 to -1.7 mm elsewhere). The in-situ evidence itself is perfect (all gaps 0, overlap 0.75-0.87, no interference)."
+    "status": "OK",
+    "matches": 3,
+    "precision": 1.0,
+    "recall": 1.0,
+    "self_check": "pass",
+    "runtime_s": 194,
+    "verdict": "EXACT_FIT (expected SLIDING_FIT)",
+    "motion": "PRISMATIC",
+    "gaps_mm": 0.0,
+    "travel_mm": "t_minus 16.64 + t_plus 16.95 = 33.6 total",
+    "why_exact": "Sliding requires travel interval >= 2*delta = extent of the selected faces along the travel direction (slide_rel 0.5); the jaw's interval (33.6 mm) is just under its own guide length, so it is classified EXACT. Threshold semantics, not a geometry error.",
+    "history": "Before fix(search) 'nearest counterparts' this case was NO_MATCH (stepped slot faces pulled the pose); see T09 notes."
   },
-  "notes": "Bonus 'or similar' case on the brief's file (design 12). Not passed; matching code deliberately not changed for it (T09 plan). Fix with another day: keep only the nearest coincident counterpart(s) per node in complete (within the band of the nearest), then re-solve."
+  "notes": "Bonus 'or similar' case on the brief's file. Finds all 3 slots after fix(search); verdict differs from the expectation because of the sliding-travel threshold (see observed.why_exact)."
 }

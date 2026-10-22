@@ -153,3 +153,22 @@ def test_near_pairs_matches_brute_force():
     got = idx.near_pairs(ia, ib, 5.0)
     assert got == ref and len(ref) > 50
     assert idx.near_pairs([], ib, 5.0) == [] and idx.near_pairs(ia, [], 5.0) == []
+
+
+def test_complete_keeps_only_nearest_counterparts_on_stepped_walls():
+    # Regression (lathe jaw bonus case): a stepped slot offers a second parallel wall within the
+    # completion tolerance; it must not be added as a counterpart, or the pose is pulled between them.
+    walls = square_socket(8.2, depth=11.0)
+    step = plane_patch(walls[2].surface.point + np.array([-0.6, 0, 0]), walls[2].surface.direction, 11.0, 6.0,
+                       u_dir=[0, 0, 1.0])
+    coplanar_twin = plane_patch(walls[1].surface.point + np.array([0, 0, 11.0]), walls[1].surface.direction, 11.0, 6.0,
+                                u_dir=[0, 0, 1.0])
+    body = _inst("Body", walls + [step, coplanar_twin])
+    idx = TargetIndex([body], exclude=set())
+    d, b = _desc_and_bands()
+    h = complete(d, np.eye(3), np.zeros(3), True, {}, idx, b)
+    assert isinstance(h, Hypothesis)
+    step_lid, twin_lid = 4, 5
+    assert all(("Body", step_lid) not in v for v in h.corr.values())        # farther step rejected
+    assert any(("Body", twin_lid) in v for v in h.corr.values())            # equally near twin kept
+    assert h.residual == pytest.approx(0.2, abs=1e-6)

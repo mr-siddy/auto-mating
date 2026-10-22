@@ -119,6 +119,15 @@ def _coincident(s: Surface, t: Surface, tol: float, bands: Bands) -> bool:
     return False
 
 
+def _coincidence_distance(s: Surface, t: Surface) -> float:
+    """How far apart two coincident-direction surfaces are (offset / axis / apex / centre distance)."""
+    if s.stype == "plane":
+        return float(abs(t.direction @ (s.point - t.point)))
+    if s.stype == "cylinder":
+        return float(line_distance(s.point, s.direction, t.point, t.direction))
+    return float(np.linalg.norm(s.point - t.point))
+
+
 def _rejection(reason: ReasonCode, index: TargetIndex, faces: list[int], **measured) -> Rejection:
     tf: dict[str, list[int]] = {}
     for k in faces:
@@ -133,10 +142,11 @@ def _pose_all(desc: Descriptor, corr: dict[int, list[int]], index: TargetIndex, 
     """Poses (R, p, F, residual, rotation_fixed) over every correspondence in `corr`."""
     pairs, sel_lfs, tgt_lfs = [], [], []
     for k, fs in sorted(corr.items()):
-        for f in fs:
-            pairs.append((desc.nodes[k].surface, index.faces[f].lf.surface))
-            sel_lfs.append(desc.nodes[k])
-            tgt_lfs.append(index.faces[f].lf)
+        # One constraint per selected node: a node's counterparts lie on one surface (complete() keeps
+        # only the nearest), so extra copies would only re-weight the least squares towards that node.
+        pairs.append((desc.nodes[k].surface, index.faces[fs[0]].lf.surface))
+        sel_lfs.append(desc.nodes[k])
+        tgt_lfs.extend(index.faces[f].lf for f in fs)
     cands = rotation_candidates(pairs, bands)
     if near_R is not None:
         cands = sorted(cands, key=lambda rf: np.linalg.norm(rf[0] - near_R))[:1]
@@ -173,6 +183,12 @@ def complete(desc: Descriptor, R: np.ndarray, p: np.ndarray, fixed: bool, corr: 
         keep = [f for f in index.faces_near(moved.samples, tol)
                 if node_compatible(moved.surface, index.faces[f].lf.surface, bands)
                 and _coincident(moved.surface, index.faces[f].lf.surface, tol, bands)]
+        if keep:
+            # Only the nearest coincident counterparts: a stepped face further away (e.g. a slot step
+            # within the band) must not join, or the least-squares pose is pulled between the two.
+            dist = [_coincidence_distance(moved.surface, index.faces[f].lf.surface) for f in keep]
+            limit = min(dist) + bands.eps_exact + bands.lin_tol
+            keep = [f for f, d in zip(keep, dist) if d <= limit]
         if not keep:
             return _rejection(ReasonCode.INCOMPLETE_COVERAGE, index, [f for fs in corr.values() for f in fs],
                               node=k)

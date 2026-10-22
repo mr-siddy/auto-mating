@@ -238,6 +238,14 @@ class InterferenceChecker:
     common_volume_rel * part.volume triggers probing: part mesh vertices + face samples moved by T
     that lie inside a target give depth = max distance to that target's boundary; fail if > i_max.
     Sheet targets are skipped and reported as unverified.
+
+    Empty-boolean guard: BRepAlgoAPI_Common occasionally returns an empty result (IsDone, volume 0)
+    for a deeply interfering pose (measured on the lathe: the flipped key ~1.4 mm into a pinion, volume
+    0 at one position and ~3700-3900 mm3 at its 0.85 mm neighbours). So a negligible volume is
+    confirmed by a second boolean at the pose translated by lin_tol, unless the two bounding boxes
+    overlap too thinly to hide a penetration deeper than i_max. If the second volume is not negligible,
+    the depth is measured by probing at T itself (the point classifier does not use the boolean), so a
+    genuine touching contact that the nudge pushes into still passes.
     """
 
     def __init__(self, part: Instance, instances: dict[str, Instance], cfg: Config, bands: Bands,
@@ -248,6 +256,9 @@ class InterferenceChecker:
         if len(P) > max_probes:
             P = P[np.unique(np.linspace(0, len(P) - 1, max_probes).round().astype(int))]
         self.probes = P
+        self.nudge = np.array([1.0, 2.0 ** 0.5, 3.0 ** 0.5]) / 6.0 ** 0.5 * bands.lin_tol
+        self.rechecks = 0           # second booleans run to confirm a negligible volume
+        self.empty_booleans = 0     # negligible volume at T contradicted by the probes (bogus empty result)
         self._world: dict[str, object] = {}
         self._boxes: dict[str, tuple[np.ndarray, np.ndarray] | None] = {}
         self._dist: dict[str, _MeshDistance | None] = {}       # per shape_key, in the target's part frame
@@ -275,10 +286,18 @@ class InterferenceChecker:
             return occ.distance_to(occ.transform_shape(inst.shape, inst.world), pts_world)
         return md(transform_points(np.linalg.inv(inst.world), pts_world))
 
+    def may_hide(self, mbox: tuple[np.ndarray, np.ndarray], box: tuple[np.ndarray, np.ndarray]) -> bool:
+        """Can the bounding-box overlap contain a penetration deeper than i_max? A probe at depth d
+        has a ball of radius d inside the target's box and lies in the part's box, so along every axis
+        the overlap is at least min(part extent, d) long."""
+        ext = np.minimum(mbox[1], box[1]) - np.maximum(mbox[0], box[0])
+        return bool(np.all(ext >= np.minimum(mbox[1] - mbox[0], self.bands.i_max)))
+
     def check(self, T: np.ndarray, target_ids: list[str]) -> tuple[bool, float | None, float | None, bool]:
         moved = occ.transform_shape(self.part.shape, T)
         mbox = occ.bbox(moved)
-        probes = None
+        thr = self.cfg.common_volume_rel * max(self.part.volume, 1e-12)
+        probes, nudged = None, None
         total, depth, unverified, checked = 0.0, 0.0, False, False
         for iid in target_ids:
             inst = self.instances[iid]
@@ -290,9 +309,23 @@ class InterferenceChecker:
             if box is None or mbox is None or np.any(mbox[0] > box[1]) or np.any(box[0] > mbox[1]):
                 continue
             vol = occ.common_volume(moved, shape)
+            suspect = False
+            if vol <= thr:
+                if not self.may_hide(mbox, box):
+                    total += vol
+                    continue
+                if nudged is None:
+                    T2 = np.array(T, float).copy()
+                    T2[:3, 3] += self.nudge
+                    nudged = occ.transform_shape(self.part.shape, T2)
+                self.rechecks += 1
+                vol2 = occ.common_volume(nudged, shape)
+                if vol2 <= thr:
+                    total += vol
+                    continue
+                suspect, vol = True, vol2          # measure the depth at T; report the confirmed volume
             total += vol
-            if vol <= self.cfg.common_volume_rel * max(self.part.volume, 1e-12):
-                continue
+            depth_before = depth
             if probes is None:
                 probes = transform_points(T, self.probes) if len(self.probes) else np.zeros((0, 3))
             cand = probes[np.all((probes >= box[0]) & (probes <= box[1]), axis=1)]
@@ -309,5 +342,7 @@ class InterferenceChecker:
                 if inside.any():
                     depth = max(depth, float(dist[idx][inside].max()))
                     break
+            if suspect and depth > max(depth_before, self.bands.i_max):
+                self.empty_booleans += 1
         ok = depth <= self.bands.i_max
         return ok, (total if checked else None), (depth if checked else None), unverified

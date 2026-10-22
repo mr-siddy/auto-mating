@@ -62,9 +62,7 @@ class _Checker:
 
     - per-pose cache and call statistics;
     - an OCCT boolean exception counts as interfering (the pose cannot be verified) and is logged;
-    - a pass is confirmed at a pose translated by lin_tol: BRepAlgoAPI_Common occasionally returns an
-      empty result for a deeply interfering pose (measured on the lathe: a flipped key 1.4 mm inside a
-      pinion, volume 0 at one position and ~3850 mm3 at its neighbours); the failing answer wins;
+    - (empty booleans for deep poses are caught inside verify.InterferenceChecker itself);
     - depth pruning: translating the part by d changes the depth of every probe by at most d, so a pose
       within (depth - i_max - mesh deflection) of a known interfering pose with the same rotation
       interferes too and is answered without OCCT.
@@ -73,10 +71,8 @@ class _Checker:
     def __init__(self, checker: InterferenceChecker, bands: Bands, cfg: Config) -> None:
         self.checker, self.bands = checker, bands
         self.margin = bands.i_max + cfg.mesh_linear_deflection
-        self.nudge = np.array([1.0, 2.0 ** 0.5, 3.0 ** 0.5]) / 6.0 ** 0.5 * bands.lin_tol
         self.calls = 0
         self.pruned = 0
-        self.inconsistent = 0
         self.seconds = 0.0
         self.failures: list[str] = []
         self.stats: dict[str, dict] = {}
@@ -110,13 +106,6 @@ class _Checker:
                 self.pruned += 1
                 return False, None, depth - float(np.linalg.norm(T[:3, 3] - p)), False, False
         r = self._raw(T, ids)
-        if r[0]:
-            T2 = T.copy()
-            T2[:3, 3] += self.nudge
-            r2 = self._raw(T2, ids)
-            if not r2[0]:
-                self.inconsistent += 1
-                r = r2
         if not r[0] and r[2] is not None and r[2] > self.margin:
             deep.append((T[:3, :3].copy(), T[:3, 3].copy(), float(r[2])))
         return r
@@ -294,7 +283,8 @@ def run_match(part_path, face_ids: list[int], assembly_path, out_dir: Path, cfg:
     counts = {"instances": len(instances), "target_logical_faces": len(index.faces), "self_instances": self_ids,
               "hypotheses": n_hyp, "accepted": len(matches), "rejected": dict(rejlog.counts),
               "interference_checks": checker.calls, "interference_pruned": checker.pruned,
-              "interference_inconsistent": checker.inconsistent, "interference_s": round(checker.seconds, 3),
+              "interference_rechecks": checker.checker.rechecks,
+              "interference_empty_booleans": checker.checker.empty_booleans, "interference_s": round(checker.seconds, 3),
               "interference_by_instance": checker.stats}
     log_lines.extend(checker.failures)
     if desc.degenerate:

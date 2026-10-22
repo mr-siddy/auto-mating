@@ -73,14 +73,13 @@ def _pose(z):
     return T
 
 
-def test_checker_confirms_passes_and_survives_boolean_failures(cfg):
+def test_checker_survives_boolean_failures(cfg):
+    # (the empty-boolean guard moved into verify.InterferenceChecker; see tests/unit/test_verify.py)
     from automate.pipeline import _Checker
 
     b = cfg.bands(L=17.0)
-    ck = _Checker(_FakeChecker(bogus_z=-2.0, boom_z=-7.0), b, cfg)
-    assert ck.check(_pose(1.0), ["P"])[0]                        # genuine pass, confirmed at a nudged pose
-    assert not ck.check(_pose(-2.0), ["P"])[0]                   # bogus empty boolean: the nudged pose wins
-    assert ck.inconsistent == 1
+    ck = _Checker(_FakeChecker(boom_z=-7.0), b, cfg)
+    assert ck.check(_pose(1.0), ["P"])[0]
     ok, _, _, _, failed = ck.check(_pose(-7.0), ["P"])
     assert not ok and failed and ck.failures                     # OCCT exception -> interfering, logged
 

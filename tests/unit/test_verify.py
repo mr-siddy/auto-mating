@@ -106,6 +106,68 @@ def test_interference_checker(tmp_path, cfg):
     assert ok and vol is None and depth is None and unverified
 
 
+def _block_and_peg(tmp_path, cfg):
+    block = Box(30, 30, 20) - Location((0, 0, 5)) * Box(8.2, 8.2, 10)       # socket floor at z=0
+    block.label = "Block"
+    p = tmp_path / "a.step"
+    export_step(Compound(label="Asm", children=[block]), str(p))
+    pp = tmp_path / "peg.step"
+    export_step(Box(7.8, 7.8, 30), str(pp))
+    return load_part(pp, cfg), {i.instance_id: i for i in load_assembly(p, cfg)}
+
+
+def test_empty_boolean_for_a_deep_pose_is_caught(tmp_path, cfg, monkeypatch):
+    # Regression: BRepAlgoAPI_Common returned an empty result (volume 0) for the lathe key 1.4 mm into a
+    # pinion; the checker passed it. Stub: the first boolean (at T) is empty, the rest are real.
+    from automate import occ
+
+    part, insts = _block_and_peg(tmp_path, cfg)
+    chk = InterferenceChecker(part, insts, cfg, cfg.bands(L=20.0))
+    real, calls = occ.common_volume, []
+
+    def flaky(a, b):
+        calls.append(1)
+        return 0.0 if len(calls) == 1 else real(a, b)
+
+    monkeypatch.setattr(occ, "common_volume", flaky)
+    deep = np.eye(4)
+    deep[:3, 3] = [0, 0, 10.0]                                               # 5 mm through the floor
+    ok, vol, depth, _ = chk.check(deep, ["Block"])
+    assert not ok and vol > 100 and depth == pytest.approx(5.0, abs=0.3)
+    assert chk.rechecks == 1 and chk.empty_booleans == 1
+
+
+def test_negligible_volume_recheck_is_skipped_for_thin_overlaps_and_touching_passes(tmp_path, cfg):
+    part, insts = _block_and_peg(tmp_path, cfg)
+    chk = InterferenceChecker(part, insts, cfg, cfg.bands(L=20.0))
+    above = np.eye(4)
+    above[:3, 3] = [12.0, 0, 25.0]                  # resting on the block's top face beside the socket
+    assert chk.check(above, ["Block"])[0] and chk.rechecks == 0
+    seated = np.eye(4)
+    seated[:3, 3] = [0, 0, 15.0]                    # on the socket floor: deep box overlap -> rechecked
+    ok, vol, depth, _ = chk.check(seated, ["Block"])
+    assert ok and chk.rechecks == 1 and chk.empty_booleans == 0
+    floor = np.eye(4)
+    floor[:3, 3] = [0, 0, 15.0 - 0.6 * cfg.lin_tol]  # touching within lin_tol: the nudge may push in, still ok
+    assert chk.check(floor, ["Block"])[0] and chk.empty_booleans == 0
+
+
+@pytest.mark.lathe
+def test_lathe_empty_boolean_pose(lathe_instances, lathe_key_part, cfg):
+    # The measured case: flipped key in Pinion.1 at one position of its travel line (volume 0 from OCCT;
+    # 3736 and 3915 mm3 at s -/+ 0.85 mm).
+    T = np.array([[0.19314029654203058, -0.9811711501321552, 3.8118294605999997e-17, -57.60000000000001],
+                  [0.9811711501321548, 0.1931402965420308, 8.685748247833751e-17, -2.6727080671183784e-14],
+                  [-8.162738959956561e-17, 2.278170976569915e-17, 1.0, -2.5923807846626463],
+                  [0.0, 0.0, 0.0, 1.0]])
+    _, part = lathe_key_part
+    insts = {i.instance_id: i for i in lathe_instances}
+    pin = "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1"
+    chk = InterferenceChecker(part, insts, cfg, cfg.bands(L=17.0))
+    ok, vol, depth, _ = chk.check(T, [pin])
+    assert not ok and depth > 1.0 and vol > 1000
+
+
 def test_point_triangle_distance_matches_dense_sampling():
     from automate.verify import _point_triangle_distance
 

@@ -109,3 +109,28 @@ def test_coaxial_selection_uses_fallback():
     hyps = [h for h in generate(d, idx, choose_anchor(d, b, lambda i, j: 1), b, CFG) if isinstance(h, Hypothesis)]
     assert hyps and all(not h.rotation_fixed for h in hyps)
     assert all(h.instance_ids == ["Bore"] for h in hyps)
+
+
+def test_generate_reuses_precomputed_anchor_pairs(monkeypatch):
+    import automate.search as search
+
+    insts, _ = _scene()
+    idx = TargetIndex(insts, exclude=set())
+    d, b = _desc_and_bands()
+    cache = {}
+
+    def count(i, j):
+        cache[(i, j)] = anchor_pairs(d, idx, i, j, b)
+        return len(cache[(i, j)])
+
+    anchor = choose_anchor(d, b, count)
+    expected = [(h.instance_ids, np.round(h.T, 9).tolist()) for h in generate(d, idx, anchor, b, CFG)
+                if isinstance(h, Hypothesis)]
+
+    def boom(*a, **k):
+        raise AssertionError("anchor_pairs recomputed")
+
+    monkeypatch.setattr(search, "anchor_pairs", boom)
+    got = [(h.instance_ids, np.round(h.T, 9).tolist())
+           for h in generate(d, idx, anchor, b, CFG, pairs=cache[anchor]) if isinstance(h, Hypothesis)]
+    assert got == expected and len(got) == 16

@@ -203,7 +203,9 @@ def _pose_key(R: np.ndarray, p: np.ndarray, corr: dict[int, list[int]], lin_tol:
 
 
 def generate(desc: Descriptor, index: TargetIndex, anchor: tuple[int, ...], bands: Bands, cfg: Config,
-             log: Callable[[str], None] = lambda s: None) -> Iterator[Hypothesis | Rejection]:
+             log: Callable[[str], None] = lambda s: None,
+             pairs: list[tuple[int, int]] | None = None) -> Iterator[Hypothesis | Rejection]:
+    """`pairs`: anchor_pairs(desc, index, *anchor, bands) when the caller already computed them."""
     max_res = 2 * bands.g_max + bands.i_max + bands.lin_tol
     seen: set = set()
     per_inst: dict[str, int] = {}
@@ -212,7 +214,7 @@ def generate(desc: Descriptor, index: TargetIndex, anchor: tuple[int, ...], band
         starts = [((i,), (a,)) for a in index.compatible(desc.nodes[i].surface, bands)]
     else:
         i, j = anchor
-        starts = [((i, j), ab) for ab in anchor_pairs(desc, index, i, j, bands)]
+        starts = [((i, j), ab) for ab in (pairs if pairs is not None else anchor_pairs(desc, index, i, j, bands))]
     for nodes, faces in starts:
         inst = index.faces[faces[0]].instance_id
         if per_inst.get(inst, 0) >= cfg.max_hypotheses_per_instance:

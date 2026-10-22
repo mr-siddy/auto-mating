@@ -361,3 +361,15 @@ max_hypotheses_per_instance: 20000
 | Sheet-body targets | Matched but interference unverified, flagged | Shell-to-solid repair where closed |
 | Unilateral contact | Mobility treated as bilateral; the travel test covers insertion | Repelling-screw analysis |
 | Very large assemblies | Verification dominates runtime | Cache per shape, parallelise per instance |
+
+## 17. Amendments made while planning (22 October 2026)
+
+1. **Logical faces merge only edge-adjacent faces** on the same surface. This prevents disjoint coplanar faces (e.g. two sockets whose walls line up) from fusing into one counterpart. The lathe key's four r=5 corner remnants therefore stay four logical faces, which is harmless.
+2. **Sphere-centre Jacobian rows are `[−[s]×, I]`** (since ω × s = −[s]× ω); section 8.1's table is corrected by this.
+3. **Gauss–Newton refinement is dropped.** The pose is solved exactly from the analytic constraints (Kabsch over all direction correspondences + least squares over all constraint rows).
+4. **Anchor pairs are taken within one target instance**; completion may add faces of other instances, so a match can still span parts.
+5. **Keyed shaft:** with key sides + bottom selected, the shaft's closed keyway is EXACT_FIT, and a hub's through keyway that is longer than the key is also a valid fit (key inverted, bottom against the hub's roof) and is SLIDING_FIT. Section 12's "hub rejected for incomplete coverage" is superseded.
+6. **Pulley on D-shaft:** the generated motor shaft is only slightly longer than the pulley and has a shoulder, giving a short travel interval → EXACT_FIT, motion PRISMATIC (rotation blocked by the flat).
+7. **Seating and travel** evaluate the cheap analytic overlap on a grid (step L/20) and the solid interference only at candidate positions, refining boundaries by bisection.
+8. **Two-sided travel is defined on the travel interval, not from the seat.** Along a free translation u, [s_lo, s_hi] is the maximal contiguous interval of positions with overlap ≥ overlap_min on every selected face and no interference; the fit is sliding iff s_hi − s_lo ≥ 2·δ(u). Measuring from a seat is ambiguous (a vice jaw "seated" against the fixed jaw would look one-sided). The lathe key's interval is ≈ 4.6 mm < 2δ = 13 mm → EXACT_FIT.
+9. **Bands scale with L**, the selection's bounding-box diagonal, so elongated selections tolerate more clearance (a 40 mm key: g_max ≈ 1.24 mm). Fixture distractors are sized beyond the band, and the write-up states this sensitivity.

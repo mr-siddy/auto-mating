@@ -1,0 +1,33 @@
+[project]
+name = "automate"
+version = "0.1.0"
+description = "Find every place in a STEP assembly where a selected group of faces fits or mates"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "build123d==0.13.0",
+  "cadquery-ocp-novtk==8.0.1.1.0",
+  "numpy>=2.2",
+  "scipy>=1.15",
+  "shapely>=2.1",
+  "trimesh>=4.6",
+  "pyyaml>=6.0",
+  "matplotlib>=3.10",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+automate = "automate.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["automate*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["lathe: needs the WM290V lathe STEP (slow)"]

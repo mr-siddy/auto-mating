@@ -1,0 +1,22 @@
+# All lengths mm, all angles degrees. Effective linear tolerance = max(lin_tol, 10 * model tolerance).
+lin_tol: 0.005
+ang_tol: 0.5
+sigma_tol: 1.0e-6               # singular-value threshold for free subspaces (dimensionless)
+tol_canonical: 0.01             # max deviation for B-spline -> analytic recognition
+exact_gap_abs: 0.02             # eps_exact = max(abs, rel * L)
+exact_gap_rel: 0.002
+clearance_abs: 0.5              # g_max = max(abs, rel * L)
+clearance_rel: 0.03
+interference_abs: 0.1           # i_max = max(abs, rel * L)
+interference_rel: 0.005
+common_volume_rel: 1.0e-4       # common volume below this fraction of the part volume is ignored
+overlap_min: 0.5                # min fraction of each selected face in contact
+slide_abs: 2.0                  # delta(u) = max(abs, rel * extent of selected faces along u)
+slide_rel: 0.5
+travel_max_L: 20                # travel search limit in multiples of L
+n_samples_per_face: 256
+mesh_linear_deflection: 0.1
+mesh_angular_deflection: 0.3
+include_self_shape: false       # true: instances of the selected part's own shape are also targets
+max_hypotheses_per_instance: 20000
+max_rejections_logged: 20       # per (instance, reason); the rest are only counted

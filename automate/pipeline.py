@@ -11,7 +11,7 @@ import numpy as np
 
 from automate import occ
 from automate.config import Bands, Config
-from automate.dedupe import dedupe, score
+from automate.dedupe import dedupe, match_key, score
 from automate.descriptor import SelectionError, build_descriptor, choose_anchor
 from automate.fit import shifted, travel_along
 from automate.geometry import transform_lf
@@ -57,8 +57,78 @@ def _rej(reason: ReasonCode, h: Hypothesis, instances: dict[str, Instance], meas
                      {k: float(v) for k, v in (measured or {}).items()}, thresholds or {})
 
 
+class _Checker:
+    """InterferenceChecker wrapper used by seating, travel and acceptance.
+
+    - per-pose cache and call statistics;
+    - an OCCT boolean exception counts as interfering (the pose cannot be verified) and is logged;
+    - a pass is confirmed at a pose translated by lin_tol: BRepAlgoAPI_Common occasionally returns an
+      empty result for a deeply interfering pose (measured on the lathe: a flipped key 1.4 mm inside a
+      pinion, volume 0 at one position and ~3850 mm3 at its neighbours); the failing answer wins;
+    - depth pruning: translating the part by d changes the depth of every probe by at most d, so a pose
+      within (depth - i_max - mesh deflection) of a known interfering pose with the same rotation
+      interferes too and is answered without OCCT.
+    """
+
+    def __init__(self, checker: InterferenceChecker, bands: Bands, cfg: Config) -> None:
+        self.checker, self.bands = checker, bands
+        self.margin = bands.i_max + cfg.mesh_linear_deflection
+        self.nudge = np.array([1.0, 2.0 ** 0.5, 3.0 ** 0.5]) / 6.0 ** 0.5 * bands.lin_tol
+        self.calls = 0
+        self.pruned = 0
+        self.inconsistent = 0
+        self.seconds = 0.0
+        self.failures: list[str] = []
+        self.stats: dict[str, dict] = {}
+        self._cache: dict[tuple, tuple] = {}
+        self._deep: dict[tuple, list[tuple[np.ndarray, np.ndarray, float]]] = {}
+
+    def _raw(self, T: np.ndarray, ids: list[str]) -> tuple:
+        key = (tuple(ids), np.round(T, 9).tobytes())
+        if key not in self._cache:
+            self.calls += 1
+            t = time.perf_counter()
+            try:
+                self._cache[key] = (*self.checker.check(T, ids), False)
+            except occ.OccError as e:
+                self.failures.append(f"{e} for {ids}")
+                self._cache[key] = (False, None, None, False, True)
+            dt = time.perf_counter() - t
+            self.seconds += dt
+            st = self.stats.setdefault(",".join(ids), {"calls": 0, "s": 0.0, "fail": 0, "boolean_failed": 0})
+            st["calls"] += 1
+            st["s"] = round(st["s"] + dt, 3)
+            st["fail"] += int(not self._cache[key][0])
+            st["boolean_failed"] += int(self._cache[key][4])
+        return self._cache[key]
+
+    def check(self, T: np.ndarray, ids: list[str]) -> tuple[bool, float | None, float | None, bool, bool]:
+        """(ok, volume, depth, unverified, boolean_failed)"""
+        deep = self._deep.setdefault(tuple(ids), [])
+        for R, p, depth in deep:
+            if np.array_equal(R, T[:3, :3]) and np.linalg.norm(T[:3, 3] - p) < depth - self.margin:
+                self.pruned += 1
+                return False, None, depth - float(np.linalg.norm(T[:3, 3] - p)), False, False
+        r = self._raw(T, ids)
+        if r[0]:
+            T2 = T.copy()
+            T2[:3, 3] += self.nudge
+            r2 = self._raw(T2, ids)
+            if not r2[0]:
+                self.inconsistent += 1
+                r = r2
+        if not r[0] and r[2] is not None and r[2] > self.margin:
+            deep.append((T[:3, :3].copy(), T[:3, 3].copy(), float(r[2])))
+        return r
+
+
+def match_key_of(r: Rejection) -> tuple:
+    """The de-duplication key (dedupe.match_key) of a hypothesis, from its target faces."""
+    return (frozenset(r.instances), frozenset((iid, f) for iid, fs in r.target_faces.items() for f in fs))
+
+
 def _evaluate(h: Hypothesis, desc: Descriptor, index: TargetIndex, bands: Bands, cfg: Config,
-              checker: InterferenceChecker, instances: dict[str, Instance]) -> Match | Rejection:
+              checker: _Checker, instances: dict[str, Instance]) -> Match | Rejection:
     n = len(desc.selected)
     targets = [[index.lf(iid, lid) for iid, lid in h.corr[k]] for k in range(n)]
     T = h.T
@@ -86,7 +156,10 @@ def _evaluate(h: Hypothesis, desc: Descriptor, index: TargetIndex, bands: Bands,
         if isinstance(tr, ReasonCode):
             return _rej(tr, h, instances)
         T = shifted(T, u, tr.seat)
-        travels.append(TravelInterval(u, tr.seat - tr.s_lo, tr.s_hi - tr.seat))
+        t_minus, t_plus = tr.seat - tr.s_lo, tr.s_hi - tr.seat
+        # the sign of a free direction is arbitrary: report it towards the larger travel
+        # (for a bottomed part, the withdrawal direction), so t_minus is the small side
+        travels.append(TravelInterval(u, t_minus, t_plus) if t_plus >= t_minus else TravelInterval(-u, t_plus, t_minus))
         if tr.s_hi - tr.s_lo >= 2 * bands.delta(float(selv.max() - selv.min())):
             two_sided = True
     sel_w = [transform_lf(s, T) for s in desc.selected]
@@ -98,9 +171,10 @@ def _evaluate(h: Hypothesis, desc: Descriptor, index: TargetIndex, bands: Bands,
     v, r, flags = verdict(gmin, gmax, two_sided, bands)
     if r is not None:
         return _rej(r, h, instances, {"gap_min": gmin, "gap_max": gmax}, bands.as_dict())
-    ok, vol, depth, unverified = checker.check(T, h.instance_ids)
+    ok, vol, depth, unverified, failed = checker.check(T, h.instance_ids)
     if not ok:
-        return _rej(ReasonCode.INTERFERENCE, h, instances, {"depth": depth or 0.0, "volume": vol or 0.0},
+        return _rej(ReasonCode.INTERFERENCE, h, instances,
+                    {"depth": depth or 0.0, "volume": vol or 0.0, "boolean_failed": float(failed)},
                     {"i_max": bands.i_max})
     flags["unverified_interference"] = unverified
     tf: dict[str, list[int]] = {}
@@ -186,8 +260,9 @@ def run_match(part_path, face_ids: list[int], assembly_path, out_dir: Path, cfg:
 
     anchor = choose_anchor(desc, bands, count_pairs)
     t = tick("index", t)
-    checker = InterferenceChecker(part, by_id, cfg, bands)
+    checker = _Checker(InterferenceChecker(part, by_id, cfg, bands), bands, cfg)
     raw: list[Match] = []
+    accepted: set[tuple] = set()
     n_hyp = 0
     log_lines: list[str] = []
     for h in generate(desc, index, anchor, bands, cfg, log=log_lines.append, pairs=pair_cache.get(anchor)):
@@ -195,11 +270,17 @@ def run_match(part_path, face_ids: list[int], assembly_path, out_dir: Path, cfg:
             rejlog.add(h)
             continue
         n_hyp += 1
+        dup = _rej(ReasonCode.DUPLICATE, h, by_id, {"skipped_before_verification": 1.0})
+        key = match_key_of(dup)
+        if key in accepted:          # a symmetric variant of this mate was already accepted (design 9.2)
+            rejlog.add(dup)
+            continue
         r = _evaluate(h, desc, index, bands, cfg, checker, by_id)
         if isinstance(r, Rejection):
             rejlog.add(r)
         else:
             raw.append(r)
+            accepted.add(match_key(r))
     t = tick("search_verify", t)
     matches, dups = dedupe(raw)
     for d in dups:
@@ -211,7 +292,11 @@ def run_match(part_path, face_ids: list[int], assembly_path, out_dir: Path, cfg:
                  "symmetries": len(desc.symmetries), "anchor": list(anchor), "L": desc.L,
                  "degenerate": desc.degenerate, "bands": bands.as_dict()}
     counts = {"instances": len(instances), "target_logical_faces": len(index.faces), "self_instances": self_ids,
-              "hypotheses": n_hyp, "accepted": len(matches), "rejected": dict(rejlog.counts)}
+              "hypotheses": n_hyp, "accepted": len(matches), "rejected": dict(rejlog.counts),
+              "interference_checks": checker.calls, "interference_pruned": checker.pruned,
+              "interference_inconsistent": checker.inconsistent, "interference_s": round(checker.seconds, 3),
+              "interference_by_instance": checker.stats}
+    log_lines.extend(checker.failures)
     if desc.degenerate:
         status = RunStatus.DEGENERATE_SELECTION
     else:

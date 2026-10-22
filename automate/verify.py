@@ -15,6 +15,7 @@ from automate.model import FaceEvidence, Instance, LogicalFace, ReasonCode
 
 N_BINS = 72                 # 5-degree angular bins for cylinder/cone overlap
 _BIN = 2 * math.pi / N_BINS
+_CLASSIFY_BATCH = 16        # probes classified per OCCT batch while searching the deepest one
 
 
 # ---------------------------------------------------------------- overlap
@@ -207,7 +208,7 @@ class _MeshDistance:
 
     def __init__(self, verts: np.ndarray, tris: np.ndarray) -> None:
         self.A, self.Bv, self.C = verts[tris[:, 0]], verts[tris[:, 1]], verts[tris[:, 2]]
-        cen = (self.A + self.Bv + self.C) / 3
+        self.cen = cen = (self.A + self.Bv + self.C) / 3
         self.rad = np.max(np.stack([np.linalg.norm(x - cen, axis=1) for x in (self.A, self.Bv, self.C)]), axis=0)
         self.rmax = float(self.rad.max()) if len(self.rad) else 0.0
         self.ctree = cKDTree(cen)
@@ -215,14 +216,18 @@ class _MeshDistance:
 
     def __call__(self, pts: np.ndarray) -> np.ndarray:
         ub, _ = self.vtree.query(pts)                      # nearest mesh vertex bounds the distance from above
-        out = np.empty(len(pts))
-        for i, (p, u) in enumerate(zip(pts, ub)):
-            cand = np.asarray(self.ctree.query_ball_point(p, u + self.rmax), dtype=int)
-            if len(cand) == 0:
-                out[i] = u
-                continue
-            P = np.broadcast_to(p, (len(cand), 3))
-            out[i] = min(u, float(_point_triangle_distance(P, self.A[cand], self.Bv[cand], self.C[cand]).min()))
+        lists = self.ctree.query_ball_point(pts, ub + self.rmax)
+        counts = np.array([len(c) for c in lists], dtype=int)
+        out = ub.astype(float).copy()
+        if counts.sum() == 0:
+            return out
+        tri = np.concatenate([np.asarray(c, dtype=int) for c in lists if len(c)])
+        pid = np.repeat(np.arange(len(pts)), counts)
+        lb = np.linalg.norm(pts[pid] - self.cen[tri], axis=1) - self.rad[tri]     # per-triangle lower bound
+        keep = lb <= ub[pid]
+        tri, pid = tri[keep], pid[keep]
+        d = _point_triangle_distance(pts[pid], self.A[tri], self.Bv[tri], self.C[tri])
+        np.minimum.at(out, pid, d)
         return out
 
 
@@ -290,10 +295,19 @@ class InterferenceChecker:
                 continue
             if probes is None:
                 probes = transform_points(T, self.probes) if len(self.probes) else np.zeros((0, 3))
-            in_box = np.all((probes >= box[0]) & (probes <= box[1]), axis=1)
-            cand = probes[in_box]
-            inside = occ.points_inside(shape, cand) if len(cand) else np.zeros(0, bool)
-            if inside.any():
-                depth = max(depth, float(self._boundary_distance(inst, cand[inside]).max()))
+            cand = probes[np.all((probes >= box[0]) & (probes <= box[1]), axis=1)]
+            if len(cand) == 0:
+                continue
+            # Depth = max boundary distance over probes inside the target. Classify (the costly OCCT
+            # call) in order of decreasing boundary distance: the first inside probe found is the max.
+            dist = self._boundary_distance(inst, cand)
+            order = np.argsort(-dist)
+            order = order[dist[order] > depth]                  # cannot raise the running maximum
+            for s in range(0, len(order), _CLASSIFY_BATCH):
+                idx = order[s:s + _CLASSIFY_BATCH]
+                inside = occ.points_inside(shape, cand[idx])
+                if inside.any():
+                    depth = max(depth, float(dist[idx][inside].max()))
+                    break
         ok = depth <= self.bands.i_max
         return ok, (total if checked else None), (depth if checked else None), unverified

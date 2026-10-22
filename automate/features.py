@@ -102,7 +102,8 @@ def featurise_face(face, face_id: int, cfg: Config) -> FaceFeature:
         normals = analytic_normals(surface, samples)
     elif len(samples):
         tn = np.cross(verts[tris[:, 1]] - verts[tris[:, 0]], verts[tris[:, 2]] - verts[tris[:, 0]])
-        tn /= np.linalg.norm(tn, axis=1)[:, None]
+        nrm = np.linalg.norm(tn, axis=1)
+        tn /= np.where(nrm > 0, nrm, 1.0)[:, None]   # degenerate (zero-area, zero-weight) triangles: no NaN
         normals = tn[parent]
     else:
         normals = np.zeros((0, 3))
@@ -133,6 +134,34 @@ def _logical(lid: int, members: list[FaceFeature]) -> LogicalFace:
     )
 
 
+def mesh_adjacency(feats: list[FaceFeature], quantum: float = 1e-6) -> list[tuple[int, int]]:
+    """Pairs (i, j), i < j, of faces sharing a mesh boundary segment.
+
+    BRepMesh discretises every topological edge once and both incident faces reuse those nodes, so
+    two faces share a boundary segment iff they share an edge. This reproduces occ.face_adjacency
+    exactly on every lathe part (checked) but is O(n) instead of the adapter's ~O(n^2) map lookups
+    (94 s of a 106 s lathe load). `quantum` only snaps bit-identical node coordinates together.
+    """
+    owners: dict[tuple, set[int]] = {}
+    for f in feats:
+        if len(f.tris) == 0:
+            continue
+        keys, ids = np.unique(np.round(f.verts / quantum).astype(np.int64), axis=0, return_inverse=True)
+        ids = ids.ravel()
+        t = f.tris
+        e = np.sort(ids[np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])], axis=1)
+        e = e[e[:, 0] != e[:, 1]]
+        seg, count = np.unique(e, axis=0, return_counts=True)
+        for a, b in seg[count == 1]:              # boundary segments (seams appear twice and drop out)
+            ka, kb = tuple(keys[a]), tuple(keys[b])
+            owners.setdefault((ka, kb) if ka <= kb else (kb, ka), set()).add(f.face_id)
+    pairs = set()
+    for s in owners.values():
+        s = sorted(s)
+        pairs.update((s[a], s[b]) for a in range(len(s)) for b in range(a + 1, len(s)))
+    return sorted(pairs)
+
+
 def featurise_shape(shape, cfg: Config, lin_tol: float) -> tuple[list[FaceFeature], list[LogicalFace], dict[int, int]]:
     occ.mesh_shape(shape, cfg.mesh_linear_deflection, cfg.mesh_angular_deflection)
     feats = [featurise_face(f, i, cfg) for i, f in enumerate(occ.faces(shape))]
@@ -145,7 +174,7 @@ def featurise_shape(shape, cfg: Config, lin_tol: float) -> tuple[list[FaceFeatur
         return i
 
     ang = math.radians(cfg.ang_tol)
-    for i, j in occ.face_adjacency(shape):
+    for i, j in mesh_adjacency(feats):
         if same_surface(feats[i].surface, feats[j].surface, lin_tol, ang):
             parent[find(i)] = find(j)
     groups: dict[int, list[FaceFeature]] = {}

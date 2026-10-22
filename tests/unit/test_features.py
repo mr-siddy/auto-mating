@@ -91,3 +91,29 @@ def test_disjoint_coplanar_faces_not_merged():
     floors = [l for l in logical if l.surface.stype == "plane" and l.surface.direction[2] > 0.99
               and abs(l.surface.point[2] - 0.0) < 1e-6]
     assert len(floors) == 2
+
+
+def test_mesh_adjacency_matches_brep_adjacency():
+    from build123d import Pos
+
+    from automate import occ
+    from automate.features import mesh_adjacency
+
+    shapes = [Box(20, 20, 20) - Cylinder(4, 30), Cylinder(5, 20), Cone(10, 4, 12), Sphere(5),
+              Box(40, 20, 10) - Pos(-10, 0, 3) * Box(6, 6, 6) - Pos(10, 0, 3) * Box(6, 6, 6)]
+    for s in shapes:
+        feats, _, _ = _feat(s)
+        assert mesh_adjacency(feats) == occ.face_adjacency(s.wrapped)
+
+
+@pytest.mark.lathe
+def test_mesh_adjacency_matches_brep_adjacency_on_lathe(lathe_instances):
+    from automate import occ
+    from automate.features import mesh_adjacency
+
+    seen = set()
+    for inst in lathe_instances:
+        if inst.shape_key in seen or len(inst.faces) > 150:   # BRep adjacency is ~O(n^2): keep it quick
+            continue
+        seen.add(inst.shape_key)
+        assert mesh_adjacency(inst.faces) == occ.face_adjacency(inst.shape), inst.instance_id

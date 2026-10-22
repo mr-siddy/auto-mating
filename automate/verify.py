@@ -323,7 +323,7 @@ class InterferenceChecker:
                 if vol2 <= thr:
                     total += vol
                     continue
-                suspect, vol = True, vol2          # measure the depth at T; report the confirmed volume
+                suspect = True                     # measure the depth at T itself
             total += vol
             depth_before = depth
             if probes is None:
@@ -344,5 +344,6 @@ class InterferenceChecker:
                     break
             if suspect and depth > max(depth_before, self.bands.i_max):
                 self.empty_booleans += 1
+                total += vol2 - vol                # the empty result was wrong: report the nudged volume
         ok = depth <= self.bands.i_max
         return ok, (total if checked else None), (depth if checked else None), unverified

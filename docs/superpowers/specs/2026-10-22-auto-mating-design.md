@@ -114,7 +114,7 @@ Dependency rule: only `occ.py` imports OCP. `descriptor.py`, `search.py` (pose m
 ### 4.1 Load (`load.py`)
 
 - Read the assembly with `STEPCAFControl_Reader` into an XCAF document. Walk `XCAFDoc_ShapeTool` free shapes and components, composing `TopLoc_Location` into 4×4 world matrices. Record instance path and product name.
-- **Skip leaves with no faces.** In the lathe file these are CATIA sketches and points exported as `GEOMETRIC_SET` (9 leaves, including `Main Body_Duplicated_4`).
+- **Skip leaves with no faces.** In the lathe file these are CATIA sketches and points exported as `GEOMETRIC_SET` (8 leaves, including `Main Body_Duplicated_4`).
 - **Flag sheet bodies** (faces but no solid, like the lathe motor's 53 open shells). They are matched, but interference cannot be checked against them, so their matches carry `flags.unverified_interference = true`.
 - Featurise each unique shape once and share it across instances (the 3 pinions share one shape).
 - Units: OCCT converts to millimetres on read.
@@ -269,7 +269,7 @@ Checked on 22 October 2026 with cadquery-ocp 8.0.1.1. These drive several decisi
 
 | Fact | Consequence |
 |---|---|
-| CATIA V5 AP203, mm, model tolerance 1e-7; 73 leaves, 9 of them sketch-only | Loader skips face-less leaves |
+| CATIA V5 AP203, mm, model tolerance 1e-7; 73 leaves, 8 of them face-less (sketches, points) | Loader skips face-less leaves |
 | Chuck key = `TOS Svitavy 125/Assem1/Key.1`; tip = Ø10 bar with 4 flats 7.8 mm across: **face IDs 1, 3, 15, 17**; corners 0, 7, 11, 19 are coaxial r=5 remnants | Brief's selection reproduced; logical-face merge needed on real data |
 | The key is **seated** in `Pinion M1.8 10T.1`: socket 8.2 mm square (walls 3, 5, 7, 11; floor 13), **0.2 mm clearance per side**, tip 0.04 mm above the floor | Motion-first verdict (EXACT); in-situ self-check applies |
 | 3 pinion instances share one shape | Expected answer: 3 matches, as in the brief's figure |

@@ -37,6 +37,8 @@ class TargetIndex:
                 self.faces.append(TargetFace(inst.instance_id, lf.lid, transform_lf(lf, inst.world)))
         n = len(self.faces)
         self.inst_of = np.array([f.instance_id for f in self.faces], dtype=object)
+        codes: dict[str, int] = {}
+        self._inst_code = np.array([codes.setdefault(f.instance_id, len(codes)) for f in self.faces], dtype=int)
         self.centers = np.array([(f.lf.lo + f.lf.hi) / 2 for f in self.faces]) if n else np.zeros((0, 3))
         self.radii = np.array([np.linalg.norm(f.lf.hi - f.lf.lo) / 2 for f in self.faces]) if n else np.zeros(0)
         pts = [f.lf.samples for f in self.faces]
@@ -65,13 +67,18 @@ class TargetIndex:
         setb = np.zeros(len(self.faces), dtype=bool)
         setb[ib] = True
         rmax = float(self.radii.max())
-        out = []
-        for a in ia:
-            for b in self._center_tree.query_ball_point(self.centers[a], max_dist + self.radii[a] + rmax):
-                if b != a and setb[b] and self.inst_of[b] == self.inst_of[a]:
-                    if np.linalg.norm(self.centers[a] - self.centers[b]) <= max_dist + self.radii[a] + self.radii[b]:
-                        out.append((a, b))
-        return sorted(out)
+        A0 = np.asarray(ia, dtype=int)
+        lists = self._center_tree.query_ball_point(self.centers[A0], max_dist + self.radii[A0] + rmax)
+        counts = np.array([len(x) for x in lists], dtype=int)
+        if counts.sum() == 0:
+            return []
+        A = np.repeat(A0, counts)
+        B = np.concatenate([np.asarray(x, dtype=int) for x in lists if len(x)])
+        keep = (B != A) & setb[B] & (self._inst_code[B] == self._inst_code[A])
+        A, B = A[keep], B[keep]
+        d = np.linalg.norm(self.centers[A] - self.centers[B], axis=1)
+        keep = d <= max_dist + self.radii[A] + self.radii[B]
+        return sorted(zip(A[keep].tolist(), B[keep].tolist()))
 
     def faces_near(self, pts: np.ndarray, radius: float) -> list[int]:
         if self._tree is None or len(pts) == 0:

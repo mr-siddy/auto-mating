@@ -134,3 +134,22 @@ def test_generate_reuses_precomputed_anchor_pairs(monkeypatch):
     got = [(h.instance_ids, np.round(h.T, 9).tolist())
            for h in generate(d, idx, anchor, b, CFG, pairs=cache[anchor]) if isinstance(h, Hypothesis)]
     assert got == expected and len(got) == 16
+
+
+def test_near_pairs_matches_brute_force():
+    rng = np.random.default_rng(3)
+    insts = []
+    for k in range(4):
+        lfs = [plane_patch(rng.uniform(-30, 30, 3), rng.normal(size=3), *rng.uniform(1, 25, 2), lid=i, members=(i,))
+               for i in range(40)]
+        insts.append(_inst(f"I{k}", lfs))
+    idx = TargetIndex(insts, exclude=set())
+    n = len(idx.faces)
+    ia = sorted(rng.choice(n, 90, replace=False).tolist())
+    ib = sorted(rng.choice(n, 70, replace=False).tolist())
+    ref = sorted((a, b) for a in ia for b in ib
+                 if a != b and idx.inst_of[a] == idx.inst_of[b]
+                 and np.linalg.norm(idx.centers[a] - idx.centers[b]) <= 5.0 + idx.radii[a] + idx.radii[b])
+    got = idx.near_pairs(ia, ib, 5.0)
+    assert got == ref and len(ref) > 50
+    assert idx.near_pairs([], ib, 5.0) == [] and idx.near_pairs(ia, [], 5.0) == []

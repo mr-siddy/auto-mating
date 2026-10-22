@@ -1,0 +1,497 @@
+{
+  "run": {
+    "part": "outputs/eval/lathe_chuck_key/part.step",
+    "assembly": "/Users/sidgraph/cad_design/lathe-wm290-1.snapshot.7/WM290V_RedrawStart.stp",
+    "face_ids": [
+      1,
+      3,
+      15,
+      17
+    ],
+    "config_digest": "9d4098bec18d",
+    "versions": {
+      "cadquery-ocp-novtk": "8.0.1.1.0",
+      "build123d": "0.13.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "shapely": "2.2.0",
+      "trimesh": "5.1.1"
+    },
+    "counts": {
+      "instances": 65,
+      "target_logical_faces": 6368,
+      "self_instances": [
+        "TOS Svitavy 125.1/Assem1.1/Key.1"
+      ],
+      "hypotheses": 495,
+      "accepted": 3,
+      "rejected": {
+        "INCOMPLETE_COVERAGE": 64971,
+        "INTERFERENCE": 98,
+        "LOW_OVERLAP": 373,
+        "RELATION_MISMATCH": 38,
+        "DUPLICATE": 21
+      },
+      "interference_checks": 54,
+      "interference_pruned": 9,
+      "interference_rechecks": 30,
+      "interference_empty_booleans": 0,
+      "interference_s": 17.016,
+      "interference_by_instance": {
+        "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1": {
+          "calls": 18,
+          "s": 2.905,
+          "fail": 3,
+          "boolean_failed": 0
+        },
+        "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.2": {
+          "calls": 18,
+          "s": 6.571,
+          "fail": 3,
+          "boolean_failed": 0
+        },
+        "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.3": {
+          "calls": 18,
+          "s": 7.543,
+          "fail": 3,
+          "boolean_failed": 0
+        }
+      }
+    },
+    "self_check": {
+      "status": "pass",
+      "instances": [
+        {
+          "instance": "TOS Svitavy 125.1/Assem1.1/Key.1",
+          "contacts": [
+            "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1"
+          ],
+          "status": "pass"
+        }
+      ]
+    },
+    "log": [],
+    "status": "OK",
+    "timings_s": {
+      "load_part": 0.057,
+      "load_assembly": 10.102,
+      "index": 8.03,
+      "search_verify": 36.427,
+      "dedupe_selfcheck": 0.002,
+      "render": 1.47,
+      "total": 56.088
+    }
+  },
+  "selection": {
+    "part": "outputs/eval/lathe_chuck_key/part.step",
+    "face_ids": [
+      1,
+      3,
+      15,
+      17
+    ],
+    "logical_faces": 4,
+    "node_face_ids": [
+      [
+        1
+      ],
+      [
+        3
+      ],
+      [
+        15
+      ],
+      [
+        17
+      ]
+    ],
+    "skipped_face_ids": [],
+    "symmetries": 8,
+    "anchor": [
+      0,
+      1
+    ],
+    "L": 17.823623612869078,
+    "degenerate": false,
+    "bands": {
+      "L": 17.823623612869078,
+      "lin_tol": 0.005,
+      "ang_tol": 0.008726646259971648,
+      "eps_exact": 0.03564724722573816,
+      "g_max": 0.5347087083860723,
+      "i_max": 0.1,
+      "overlap_min": 0.5,
+      "slide_abs": 2.0,
+      "slide_rel": 0.25,
+      "sigma_tol": 1e-06
+    }
+  },
+  "matches": [
+    {
+      "rank": 1,
+      "instances": [
+        "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1"
+      ],
+      "products": [
+        "Pinion M1.8 10T"
+      ],
+      "target_faces": {
+        "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1": [
+          3,
+          5,
+          7,
+          11
+        ]
+      },
+      "correspondence": {
+        "1": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1",
+            3
+          ]
+        ],
+        "3": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1",
+            5
+          ]
+        ],
+        "15": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1",
+            7
+          ]
+        ],
+        "17": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1",
+            11
+          ]
+        ]
+      },
+      "transform": [
+        [
+          -0.9811711501321552,
+          0.19314029654203055,
+          -3.811829460599999e-17,
+          -57.59999999999998
+        ],
+        [
+          0.19314029654203066,
+          0.9811711501321557,
+          -7.537013189758455e-17,
+          -6.412217782742852e-15
+        ],
+        [
+          1.941832895327781e-17,
+          -9.87136853086424e-17,
+          -1.0,
+          122.54160206254383
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "PRISMATIC",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            -0.0,
+            4.101506682960027e-17,
+            1.0
+          ],
+          "t_minus": 0.0,
+          "t_plus": 3.355854133360505
+        }
+      ],
+      "per_face": {
+        "1": {
+          "overlap": 0.7451891045115785,
+          "gap_mean": 0.19999999988260897,
+          "gap_std": 8.651873093580938e-11,
+          "gap_min": 0.1999999996916394,
+          "gap_max": 0.1999999999999801,
+          "normal_opposition": 0.9999999999999999
+        },
+        "3": {
+          "overlap": 0.7453688387842043,
+          "gap_mean": 0.19999999988262876,
+          "gap_std": 8.651842982298838e-11,
+          "gap_min": 0.19999999969166343,
+          "gap_max": 0.1999999999999976,
+          "normal_opposition": 1.0000000000000004
+        },
+        "15": {
+          "overlap": 0.7451887928062227,
+          "gap_mean": 0.19999949261062594,
+          "gap_std": 4.041970914738354e-06,
+          "gap_min": 0.19995836867820957,
+          "gap_max": 0.20002185829796412,
+          "normal_opposition": 0.9999999999999999
+        },
+        "17": {
+          "overlap": 0.7453714178622632,
+          "gap_mean": 0.19999953408695303,
+          "gap_std": 3.9698673077492675e-06,
+          "gap_min": 0.1999583686781887,
+          "gap_max": 0.20002308795506263,
+          "normal_opposition": 1.0000000000000007
+        }
+      },
+      "interference_volume": 0.08466868392613373,
+      "score": 0.923583
+    },
+    {
+      "rank": 2,
+      "instances": [
+        "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.2"
+      ],
+      "products": [
+        "Pinion M1.8 10T"
+      ],
+      "target_faces": {
+        "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.2": [
+          3,
+          5,
+          7,
+          11
+        ]
+      },
+      "correspondence": {
+        "1": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.2",
+            3
+          ]
+        ],
+        "3": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.2",
+            5
+          ]
+        ],
+        "15": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.2",
+            7
+          ]
+        ],
+        "17": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.2",
+            11
+          ]
+        ]
+      },
+      "transform": [
+        [
+          0.9666437920260562,
+          0.2561245387257661,
+          -2.7755575615628904e-16,
+          -57.60000000000006
+        ],
+        [
+          -0.12806226936293147,
+          0.4833218960132118,
+          0.8660254037843287,
+          -106.12414040663297
+        ],
+        [
+          0.2218103570690567,
+          -0.83713808030498,
+          0.5000000000001895,
+          -61.270801031333086
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "PRISMATIC",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            -3.3306690738754696e-15,
+            -0.8660254037843278,
+            -0.5000000000001924
+          ],
+          "t_minus": 0.0,
+          "t_plus": 3.355854133360505
+        }
+      ],
+      "per_face": {
+        "1": {
+          "overlap": 0.7451891045115813,
+          "gap_mean": 0.19999999988256142,
+          "gap_std": 8.651947544622332e-11,
+          "gap_min": 0.19999999969159465,
+          "gap_max": 0.199999999999935,
+          "normal_opposition": 1.0
+        },
+        "3": {
+          "overlap": 0.7453688387842069,
+          "gap_mean": 0.19999999988263184,
+          "gap_std": 8.651936023246232e-11,
+          "gap_min": 0.19999999969166327,
+          "gap_max": 0.20000000000000695,
+          "normal_opposition": 0.9999999999999999
+        },
+        "15": {
+          "overlap": 0.7451887928062254,
+          "gap_mean": 0.19999949261067926,
+          "gap_std": 4.0419709149906454e-06,
+          "gap_min": 0.19995836867826067,
+          "gap_max": 0.20002185829801844,
+          "normal_opposition": 1.0
+        },
+        "17": {
+          "overlap": 0.7453714178622656,
+          "gap_mean": 0.19999953408695925,
+          "gap_std": 3.969867308190008e-06,
+          "gap_min": 0.19995836867819394,
+          "gap_max": 0.2000230879550638,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.08466868392934442,
+      "score": 0.923583
+    },
+    {
+      "rank": 3,
+      "instances": [
+        "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.3"
+      ],
+      "products": [
+        "Pinion M1.8 10T"
+      ],
+      "target_faces": {
+        "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.3": [
+          3,
+          5,
+          7,
+          11
+        ]
+      },
+      "correspondence": {
+        "1": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.3",
+            3
+          ]
+        ],
+        "3": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.3",
+            5
+          ]
+        ],
+        "15": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.3",
+            7
+          ]
+        ],
+        "17": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.3",
+            11
+          ]
+        ]
+      },
+      "transform": [
+        [
+          0.8045905655800443,
+          0.5938299603249947,
+          -3.608224830031759e-16,
+          -57.600000000000065
+        ],
+        [
+          -0.2969149801626103,
+          0.4022952827901746,
+          -0.8660254037843295,
+          106.12414040663305
+        ],
+        [
+          -0.5142718311696856,
+          0.6967958694375196,
+          0.5000000000001901,
+          -61.27080103133312
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "PRISMATIC",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            1.7763568394002505e-15,
+            0.8660254037843286,
+            -0.5000000000001908
+          ],
+          "t_minus": 0.0,
+          "t_plus": 3.355854133360505
+        }
+      ],
+      "per_face": {
+        "1": {
+          "overlap": 0.7451891045115796,
+          "gap_mean": 0.19999999988257014,
+          "gap_std": 8.651901712997981e-11,
+          "gap_min": 0.1999999996916011,
+          "gap_max": 0.19999999999994456,
+          "normal_opposition": 1.0000000000000004
+        },
+        "3": {
+          "overlap": 0.745368838784205,
+          "gap_mean": 0.1999999998825701,
+          "gap_std": 8.651954178496367e-11,
+          "gap_min": 0.19999999969159976,
+          "gap_max": 0.19999999999994378,
+          "normal_opposition": 1.0000000000000002
+        },
+        "15": {
+          "overlap": 0.7451887928062236,
+          "gap_mean": 0.19999949261066258,
+          "gap_std": 4.041970915062378e-06,
+          "gap_min": 0.19995836867824607,
+          "gap_max": 0.2000218582979998,
+          "normal_opposition": 1.0000000000000004
+        },
+        "17": {
+          "overlap": 0.7453714178622644,
+          "gap_mean": 0.1999995340870102,
+          "gap_std": 3.969867307857414e-06,
+          "gap_min": 0.19995836867824393,
+          "gap_max": 0.2000230879551188,
+          "normal_opposition": 1.0000000000000004
+        }
+      },
+      "interference_volume": 0.08466868392670712,
+      "score": 0.923583
+    }
+  ]
+}

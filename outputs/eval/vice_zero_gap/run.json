@@ -1,0 +1,69 @@
+{
+  "part": "fixtures/generated/vice_zero_gap/part.step",
+  "assembly": "fixtures/generated/vice_zero_gap/assembly.step",
+  "face_ids": [
+    4,
+    5,
+    7,
+    8
+  ],
+  "config_digest": "9d4098bec18d",
+  "versions": {
+    "cadquery-ocp-novtk": "8.0.1.1.0",
+    "build123d": "0.13.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "shapely": "2.2.0",
+    "trimesh": "5.1.1"
+  },
+  "counts": {
+    "instances": 3,
+    "target_logical_faces": 23,
+    "self_instances": [
+      "Jaw"
+    ],
+    "hypotheses": 10,
+    "accepted": 1,
+    "rejected": {
+      "INCOMPLETE_COVERAGE": 158,
+      "LOW_OVERLAP": 8,
+      "DUPLICATE": 1
+    },
+    "interference_checks": 48,
+    "interference_pruned": 0,
+    "interference_rechecks": 44,
+    "interference_empty_booleans": 0,
+    "interference_s": 0.242,
+    "interference_by_instance": {
+      "Body": {
+        "calls": 48,
+        "s": 0.244,
+        "fail": 1,
+        "boolean_failed": 0
+      }
+    }
+  },
+  "self_check": {
+    "status": "pass",
+    "instances": [
+      {
+        "instance": "Jaw",
+        "contacts": [
+          "Body"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "log": [],
+  "status": "OK",
+  "timings_s": {
+    "load_part": 0.009,
+    "load_assembly": 0.018,
+    "index": 0.002,
+    "search_verify": 0.414,
+    "dedupe_selfcheck": 0.001,
+    "render": 0.079,
+    "total": 0.523
+  }
+}

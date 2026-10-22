@@ -1,0 +1,239 @@
+{
+  "run": {
+    "part": "fixtures/generated/vice_clearance/part.step",
+    "assembly": "fixtures/generated/vice_clearance/assembly.step",
+    "face_ids": [
+      4,
+      5,
+      7,
+      8
+    ],
+    "config_digest": "9d4098bec18d",
+    "versions": {
+      "cadquery-ocp-novtk": "8.0.1.1.0",
+      "build123d": "0.13.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "shapely": "2.2.0",
+      "trimesh": "5.1.1"
+    },
+    "counts": {
+      "instances": 3,
+      "target_logical_faces": 23,
+      "self_instances": [
+        "Jaw"
+      ],
+      "hypotheses": 8,
+      "accepted": 1,
+      "rejected": {
+        "INCOMPLETE_COVERAGE": 160,
+        "LOW_OVERLAP": 6,
+        "DUPLICATE": 1
+      },
+      "interference_checks": 45,
+      "interference_pruned": 0,
+      "interference_rechecks": 40,
+      "interference_empty_booleans": 0,
+      "interference_s": 0.193,
+      "interference_by_instance": {
+        "Body": {
+          "calls": 45,
+          "s": 0.185,
+          "fail": 1,
+          "boolean_failed": 0
+        }
+      }
+    },
+    "self_check": {
+      "status": "pass",
+      "instances": [
+        {
+          "instance": "Jaw",
+          "contacts": [
+            "Body"
+          ],
+          "status": "pass"
+        }
+      ]
+    },
+    "log": [],
+    "status": "OK",
+    "timings_s": {
+      "load_part": 0.009,
+      "load_assembly": 0.019,
+      "index": 0.002,
+      "search_verify": 0.324,
+      "dedupe_selfcheck": 0.001,
+      "render": 0.085,
+      "total": 0.44
+    }
+  },
+  "selection": {
+    "part": "fixtures/generated/vice_clearance/part.step",
+    "face_ids": [
+      4,
+      5,
+      7,
+      8
+    ],
+    "logical_faces": 4,
+    "node_face_ids": [
+      [
+        4
+      ],
+      [
+        5
+      ],
+      [
+        7
+      ],
+      [
+        8
+      ]
+    ],
+    "skipped_face_ids": [],
+    "symmetries": 4,
+    "anchor": [
+      0,
+      2
+    ],
+    "L": 72.55342858886821,
+    "degenerate": false,
+    "bands": {
+      "L": 72.55342858886821,
+      "lin_tol": 0.005,
+      "ang_tol": 0.008726646259971648,
+      "eps_exact": 0.14510685717773644,
+      "g_max": 2.1766028576660466,
+      "i_max": 0.3627671429443411,
+      "overlap_min": 0.5,
+      "slide_abs": 2.0,
+      "slide_rel": 0.25,
+      "sigma_tol": 1e-06
+    }
+  },
+  "matches": [
+    {
+      "rank": 1,
+      "instances": [
+        "Body"
+      ],
+      "products": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          3,
+          5,
+          6,
+          8
+        ]
+      },
+      "correspondence": {
+        "4": [
+          [
+            "Body",
+            3
+          ]
+        ],
+        "5": [
+          [
+            "Body",
+            5
+          ]
+        ],
+        "7": [
+          [
+            "Body",
+            8
+          ]
+        ],
+        "8": [
+          [
+            "Body",
+            6
+          ]
+        ]
+      },
+      "transform": [
+        [
+          0.11991689219436287,
+          -0.031572531728769136,
+          -0.9922817715783564,
+          -312.53605002520715
+        ],
+        [
+          -0.5615485601832395,
+          0.8220848073853201,
+          -0.09402012562410376,
+          188.80843606592583
+        ],
+        [
+          0.8187082224593675,
+          0.5684890013944662,
+          0.08085234548821904,
+          245.18256741315048
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "SLIDING_FIT",
+      "motion": "PRISMATIC",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            -0.11991689219435764,
+            0.5615485601832442,
+            -0.8187082224593646
+          ],
+          "t_minus": 50.192235168314696,
+          "t_plus": 74.59399376793013
+        }
+      ],
+      "per_face": {
+        "4": {
+          "overlap": 0.9899999999999993,
+          "gap_mean": 8.534839501805891e-14,
+          "gap_std": 1.673067328260338e-14,
+          "gap_min": 5.861977570020827e-14,
+          "gap_max": 1.1546319456101628e-13,
+          "normal_opposition": 1.0
+        },
+        "5": {
+          "overlap": 0.9900000000000005,
+          "gap_mean": 9.645062526431047e-14,
+          "gap_std": 1.618773605558557e-14,
+          "gap_min": 6.750155989720952e-14,
+          "gap_max": 1.199040866595169e-13,
+          "normal_opposition": 1.0
+        },
+        "7": {
+          "overlap": 0.9999999999999917,
+          "gap_mean": 0.1999999999999844,
+          "gap_std": 1.1764173794181691e-14,
+          "gap_min": 0.1999999999999602,
+          "gap_max": 0.20000000000000995,
+          "normal_opposition": 1.0000000000000004
+        },
+        "8": {
+          "overlap": 0.9999999999999867,
+          "gap_mean": 0.19999999999998963,
+          "gap_std": 1.2505172869993501e-14,
+          "gap_min": 0.19999999999996732,
+          "gap_max": 0.20000000000001705,
+          "normal_opposition": 1.0000000000000004
+        }
+      },
+      "interference_volume": 0.0,
+      "score": 0.9985
+    }
+  ]
+}

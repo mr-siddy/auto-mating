@@ -1,0 +1,74 @@
+{
+  "part": "outputs/eval/lathe_jaw/part.step",
+  "assembly": "/Users/sidgraph/cad_design/lathe-wm290-1.snapshot.7/WM290V_RedrawStart.stp",
+  "face_ids": [
+    22,
+    23,
+    25,
+    29,
+    31,
+    32
+  ],
+  "config_digest": "9d4098bec18d",
+  "versions": {
+    "cadquery-ocp-novtk": "8.0.1.1.0",
+    "build123d": "0.13.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "shapely": "2.2.0",
+    "trimesh": "5.1.1"
+  },
+  "counts": {
+    "instances": 65,
+    "target_logical_faces": 6276,
+    "self_instances": [
+      "TOS Svitavy 125.1/Assem1.1/Jaw 1 Internal.1"
+    ],
+    "hypotheses": 676,
+    "accepted": 3,
+    "rejected": {
+      "INCOMPLETE_COVERAGE": 103609,
+      "GAP_OUT_OF_BAND": 12,
+      "INTERFERENCE": 368,
+      "RELATION_MISMATCH": 117,
+      "LOW_OVERLAP": 290,
+      "DUPLICATE": 3
+    },
+    "interference_checks": 93,
+    "interference_pruned": 332,
+    "interference_rechecks": 57,
+    "interference_empty_booleans": 0,
+    "interference_s": 43.135,
+    "interference_by_instance": {
+      "TOS Svitavy 125.1/Assem1.1/Main Body.1": {
+        "calls": 93,
+        "s": 43.133,
+        "fail": 36,
+        "boolean_failed": 0
+      }
+    }
+  },
+  "self_check": {
+    "status": "pass",
+    "instances": [
+      {
+        "instance": "TOS Svitavy 125.1/Assem1.1/Jaw 1 Internal.1",
+        "contacts": [
+          "TOS Svitavy 125.1/Assem1.1/Main Body.1"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "log": [],
+  "status": "OK",
+  "timings_s": {
+    "load_part": 0.115,
+    "load_assembly": 10.101,
+    "index": 25.519,
+    "search_verify": 158.031,
+    "dedupe_selfcheck": 0.006,
+    "render": 1.222,
+    "total": 194.994
+  }
+}

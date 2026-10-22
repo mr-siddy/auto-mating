@@ -1,0 +1,827 @@
+{
+  "run": {
+    "part": "fixtures/generated/vice_clearance/part.step",
+    "assembly": "fixtures/generated/vice_clearance/assembly.step",
+    "face_ids": [
+      4,
+      5,
+      7,
+      8
+    ],
+    "config_digest": "9d4098bec18d",
+    "versions": {
+      "cadquery-ocp-novtk": "8.0.1.1.0",
+      "build123d": "0.13.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "shapely": "2.2.0",
+      "trimesh": "5.1.1"
+    },
+    "counts": {
+      "instances": 3,
+      "target_logical_faces": 23,
+      "self_instances": [
+        "Jaw"
+      ],
+      "hypotheses": 8,
+      "accepted": 1,
+      "rejected": {
+        "INCOMPLETE_COVERAGE": 160,
+        "LOW_OVERLAP": 6,
+        "DUPLICATE": 1
+      },
+      "interference_checks": 45,
+      "interference_pruned": 0,
+      "interference_rechecks": 40,
+      "interference_empty_booleans": 0,
+      "interference_s": 0.193,
+      "interference_by_instance": {
+        "Body": {
+          "calls": 45,
+          "s": 0.185,
+          "fail": 1,
+          "boolean_failed": 0
+        }
+      }
+    },
+    "self_check": {
+      "status": "pass",
+      "instances": [
+        {
+          "instance": "Jaw",
+          "contacts": [
+            "Body"
+          ],
+          "status": "pass"
+        }
+      ]
+    },
+    "log": [],
+    "status": "OK",
+    "timings_s": {
+      "load_part": 0.009,
+      "load_assembly": 0.019,
+      "index": 0.002,
+      "search_verify": 0.324,
+      "dedupe_selfcheck": 0.001,
+      "render": 0.085,
+      "total": 0.44
+    }
+  },
+  "counts": {
+    "INCOMPLETE_COVERAGE": 160,
+    "LOW_OVERLAP": 6,
+    "DUPLICATE": 1
+  },
+  "rejections": [
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          0,
+          1
+        ]
+      },
+      "measured": {
+        "node": 3.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          0,
+          3
+        ]
+      },
+      "measured": {
+        "node": 3.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          0,
+          5
+        ]
+      },
+      "measured": {
+        "node": 3.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "LOW_OVERLAP",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          0,
+          6,
+          8
+        ]
+      },
+      "measured": {},
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          0,
+          7
+        ]
+      },
+      "measured": {
+        "node": 3.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "LOW_OVERLAP",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          0,
+          6,
+          8
+        ]
+      },
+      "measured": {},
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          0,
+          9
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          0,
+          10
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          0,
+          11
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          0,
+          12
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          0,
+          1
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          1,
+          2
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          1,
+          6
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          1,
+          8
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          1,
+          10
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          1,
+          12
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          1,
+          2
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          2,
+          3
+        ]
+      },
+      "measured": {
+        "node": 3.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          2,
+          5
+        ]
+      },
+      "measured": {
+        "node": 3.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "LOW_OVERLAP",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          2,
+          6,
+          8
+        ]
+      },
+      "measured": {},
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          2,
+          7
+        ]
+      },
+      "measured": {
+        "node": 3.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "LOW_OVERLAP",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          2,
+          6,
+          8
+        ]
+      },
+      "measured": {},
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          2,
+          9
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          2,
+          10
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "LOW_OVERLAP",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          3,
+          6,
+          8
+        ]
+      },
+      "measured": {},
+      "thresholds": {}
+    },
+    {
+      "reason": "DUPLICATE",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          3,
+          5,
+          6,
+          8
+        ]
+      },
+      "measured": {
+        "skipped_before_verification": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "LOW_OVERLAP",
+      "instances": [
+        "Body"
+      ],
+      "target_faces": {
+        "Body": [
+          5,
+          6,
+          8
+        ]
+      },
+      "measured": {},
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          0,
+          1
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          0,
+          3
+        ]
+      },
+      "measured": {
+        "node": 3.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          0,
+          4
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          0,
+          5
+        ]
+      },
+      "measured": {
+        "node": 3.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          0,
+          6
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          0,
+          7
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          0,
+          8
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          0,
+          9
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          0,
+          1
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          1,
+          2
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          1,
+          3,
+          6
+        ]
+      },
+      "measured": {
+        "node": 3.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          1,
+          5
+        ]
+      },
+      "measured": {
+        "node": 3.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          1,
+          7
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          1,
+          9
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          1,
+          2
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          2,
+          3
+        ]
+      },
+      "measured": {
+        "node": 3.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          2,
+          4
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          2,
+          5
+        ]
+      },
+      "measured": {
+        "node": 3.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          2,
+          6
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    },
+    {
+      "reason": "INCOMPLETE_COVERAGE",
+      "instances": [
+        "OtherRails"
+      ],
+      "target_faces": {
+        "OtherRails": [
+          2,
+          7
+        ]
+      },
+      "measured": {
+        "node": 1.0
+      },
+      "thresholds": {}
+    }
+  ]
+}

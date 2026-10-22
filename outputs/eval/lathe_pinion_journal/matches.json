@@ -1,0 +1,1876 @@
+{
+  "run": {
+    "part": "outputs/eval/lathe_pinion_journal/part.step",
+    "assembly": "/Users/sidgraph/cad_design/lathe-wm290-1.snapshot.7/WM290V_RedrawStart.stp",
+    "face_ids": [
+      252,
+      253
+    ],
+    "config_digest": "9d4098bec18d",
+    "versions": {
+      "cadquery-ocp-novtk": "8.0.1.1.0",
+      "build123d": "0.13.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "shapely": "2.2.0",
+      "trimesh": "5.1.1"
+    },
+    "counts": {
+      "instances": 65,
+      "target_logical_faces": 5901,
+      "self_instances": [
+        "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1",
+        "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.2",
+        "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.3"
+      ],
+      "hypotheses": 78,
+      "accepted": 21,
+      "rejected": {
+        "DUPLICATE": 21,
+        "LOW_OVERLAP": 36
+      },
+      "interference_checks": 375,
+      "interference_pruned": 64,
+      "interference_rechecks": 189,
+      "interference_empty_booleans": 0,
+      "interference_s": 179.717,
+      "interference_by_instance": {
+        "01. Test00-01.1/=>[0:1:1:3]": {
+          "calls": 67,
+          "s": 3.053,
+          "fail": 13,
+          "boolean_failed": 0
+        },
+        "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1": {
+          "calls": 46,
+          "s": 4.758,
+          "fail": 7,
+          "boolean_failed": 0
+        },
+        "TOS Svitavy 125.1/Assem1.1/Main Body.1": {
+          "calls": 48,
+          "s": 161.681,
+          "fail": 3,
+          "boolean_failed": 0
+        },
+        "01. Test01.1/01. Test00-08.1": {
+          "calls": 67,
+          "s": 2.781,
+          "fail": 4,
+          "boolean_failed": 0
+        },
+        "01. Test01.1/01. Test00-09.1": {
+          "calls": 67,
+          "s": 3.8,
+          "fail": 4,
+          "boolean_failed": 0
+        },
+        "01. Test00-13.1/=>[0:1:1:54]": {
+          "calls": 40,
+          "s": 2.219,
+          "fail": 4,
+          "boolean_failed": 0
+        },
+        "01. Test00-13.2/=>[0:1:1:54]": {
+          "calls": 40,
+          "s": 1.422,
+          "fail": 4,
+          "boolean_failed": 0
+        }
+      }
+    },
+    "self_check": {
+      "status": "not_applicable",
+      "instances": [
+        {
+          "instance": "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1",
+          "status": "not_in_contact",
+          "reason": "LOW_OVERLAP"
+        },
+        {
+          "instance": "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.2",
+          "status": "not_in_contact",
+          "reason": "LOW_OVERLAP"
+        },
+        {
+          "instance": "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.3",
+          "status": "not_in_contact",
+          "reason": "LOW_OVERLAP"
+        }
+      ]
+    },
+    "log": [],
+    "status": "OK",
+    "timings_s": {
+      "load_part": 0.302,
+      "load_assembly": 10.312,
+      "index": 0.23,
+      "search_verify": 180.064,
+      "dedupe_selfcheck": 0.003,
+      "render": 4.864,
+      "total": 195.775
+    }
+  },
+  "selection": {
+    "part": "outputs/eval/lathe_pinion_journal/part.step",
+    "face_ids": [
+      252,
+      253
+    ],
+    "logical_faces": 1,
+    "node_face_ids": [
+      [
+        252,
+        253
+      ]
+    ],
+    "skipped_face_ids": [],
+    "symmetries": 1,
+    "anchor": [
+      0
+    ],
+    "L": 17.878554538912706,
+    "degenerate": false,
+    "bands": {
+      "L": 17.878554538912706,
+      "lin_tol": 0.005,
+      "ang_tol": 0.008726646259971648,
+      "eps_exact": 0.035757109077825415,
+      "g_max": 0.5363566361673812,
+      "i_max": 0.1,
+      "overlap_min": 0.5,
+      "slide_abs": 2.0,
+      "slide_rel": 0.25,
+      "sigma_tol": 1e-06
+    }
+  },
+  "matches": [
+    {
+      "rank": 1,
+      "instances": [
+        "01. Test00-01.1/=>[0:1:1:3]"
+      ],
+      "products": [
+        "SOLID"
+      ],
+      "target_faces": {
+        "01. Test00-01.1/=>[0:1:1:3]": [
+          27,
+          28
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test00-01.1/=>[0:1:1:3]",
+            27
+          ],
+          [
+            "01. Test00-01.1/=>[0:1:1:3]",
+            28
+          ]
+        ]
+      },
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          160.0
+        ],
+        [
+          0.0,
+          1.1102230246251565e-16,
+          1.0,
+          -118.07330391197837
+        ],
+        [
+          0.0,
+          -1.0,
+          1.1102230246251565e-16,
+          -20.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "t_minus": 0.0,
+          "t_plus": 6.145753122751238
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 1.0,
+          "gap_mean": 0.19478102283329185,
+          "gap_std": 0.002887684421355142,
+          "gap_min": 0.18885051144398668,
+          "gap_max": 0.19887369861299353,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 4.200734552211145,
+      "score": 0.998923
+    },
+    {
+      "rank": 2,
+      "instances": [
+        "01. Test00-01.1/=>[0:1:1:3]"
+      ],
+      "products": [
+        "SOLID"
+      ],
+      "target_faces": {
+        "01. Test00-01.1/=>[0:1:1:3]": [
+          29,
+          30
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test00-01.1/=>[0:1:1:3]",
+            29
+          ],
+          [
+            "01. Test00-01.1/=>[0:1:1:3]",
+            30
+          ]
+        ]
+      },
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          19.999999999999996
+        ],
+        [
+          0.0,
+          1.1102230246251565e-16,
+          1.0,
+          -118.07330391197837
+        ],
+        [
+          0.0,
+          -1.0,
+          1.1102230246251565e-16,
+          -20.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "t_minus": 0.0,
+          "t_plus": 6.145753122751238
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 1.0,
+          "gap_mean": 0.1947810228332922,
+          "gap_std": 0.002887684421354891,
+          "gap_min": 0.18885051144398668,
+          "gap_max": 0.19887369861298643,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 4.200734552211145,
+      "score": 0.998923
+    },
+    {
+      "rank": 3,
+      "instances": [
+        "01. Test00-01.1/=>[0:1:1:3]"
+      ],
+      "products": [
+        "SOLID"
+      ],
+      "target_faces": {
+        "01. Test00-01.1/=>[0:1:1:3]": [
+          33,
+          34
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test00-01.1/=>[0:1:1:3]",
+            33
+          ],
+          [
+            "01. Test00-01.1/=>[0:1:1:3]",
+            34
+          ]
+        ]
+      },
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          151.0
+        ],
+        [
+          0.0,
+          1.1102230246251565e-16,
+          1.0,
+          -120.61044738062749
+        ],
+        [
+          0.0,
+          -1.0,
+          1.1102230246251565e-16,
+          -40.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "t_minus": 0.0,
+          "t_plus": 3.610629959616356
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.8739355708918232,
+          "gap_mean": 0.1947810228332919,
+          "gap_std": 0.0028876844213550764,
+          "gap_min": 0.1888505114439858,
+          "gap_max": 0.19887369861299353,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.0005176518697568161,
+      "score": 0.961104
+    },
+    {
+      "rank": 4,
+      "instances": [
+        "01. Test00-13.1/=>[0:1:1:54]"
+      ],
+      "products": [
+        "SOLID"
+      ],
+      "target_faces": {
+        "01. Test00-13.1/=>[0:1:1:54]": [
+          0,
+          1
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test00-13.1/=>[0:1:1:54]",
+            0
+          ],
+          [
+            "01. Test00-13.1/=>[0:1:1:54]",
+            1
+          ]
+        ]
+      },
+      "transform": [
+        [
+          1.0,
+          -1.8369701987199997e-16,
+          -1.83697019872e-16,
+          151.00000000000003
+        ],
+        [
+          -1.8369701987199997e-16,
+          1.1102230246251565e-16,
+          -1.0,
+          -86.42788868283715
+        ],
+        [
+          1.83697019872e-16,
+          1.0,
+          1.1102230246251565e-16,
+          -288.796709299
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            2.220446049250313e-16,
+            1.0,
+            -6.123233995740004e-17
+          ],
+          "t_minus": 0.0,
+          "t_plus": 6.149245027934624
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.7510483392794185,
+          "gap_mean": 0.2567810228332924,
+          "gap_std": 0.002887684421357246,
+          "gap_min": 0.25085051144395454,
+          "gap_max": 0.26087369861302,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 3.9293609672000414,
+      "score": 0.924238
+    },
+    {
+      "rank": 5,
+      "instances": [
+        "01. Test00-13.1/=>[0:1:1:54]"
+      ],
+      "products": [
+        "SOLID"
+      ],
+      "target_faces": {
+        "01. Test00-13.1/=>[0:1:1:54]": [
+          7,
+          8
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test00-13.1/=>[0:1:1:54]",
+            7
+          ],
+          [
+            "01. Test00-13.1/=>[0:1:1:54]",
+            8
+          ]
+        ]
+      },
+      "transform": [
+        [
+          1.0,
+          -1.8369701987199997e-16,
+          -1.83697019872e-16,
+          151.00000000000003
+        ],
+        [
+          -1.8369701987199997e-16,
+          1.1102230246251565e-16,
+          -1.0,
+          -86.42788868283715
+        ],
+        [
+          1.83697019872e-16,
+          1.0,
+          1.1102230246251565e-16,
+          -148.796709299
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            2.220446049250313e-16,
+            1.0,
+            -6.123233995739967e-17
+          ],
+          "t_minus": 0.0,
+          "t_plus": 6.149245027934624
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.7510483392794185,
+          "gap_mean": 0.2567810228332926,
+          "gap_std": 0.0028876844213556736,
+          "gap_min": 0.25085051144395853,
+          "gap_max": 0.2608736986130187,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 3.9293609671999463,
+      "score": 0.924238
+    },
+    {
+      "rank": 6,
+      "instances": [
+        "01. Test00-13.2/=>[0:1:1:54]"
+      ],
+      "products": [
+        "SOLID"
+      ],
+      "target_faces": {
+        "01. Test00-13.2/=>[0:1:1:54]": [
+          0,
+          1
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test00-13.2/=>[0:1:1:54]",
+            0
+          ],
+          [
+            "01. Test00-13.2/=>[0:1:1:54]",
+            1
+          ]
+        ]
+      },
+      "transform": [
+        [
+          1.0,
+          -1.8369701987199997e-16,
+          -1.83697019872e-16,
+          51.000000000000014
+        ],
+        [
+          -1.8369701987199997e-16,
+          1.1102230246251565e-16,
+          -1.0,
+          -86.42788868283715
+        ],
+        [
+          1.83697019872e-16,
+          1.0,
+          1.1102230246251565e-16,
+          -288.796709299
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            2.220446049250313e-16,
+            1.0,
+            -6.123233995740009e-17
+          ],
+          "t_minus": 0.0,
+          "t_plus": 6.149245027934624
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.7510483392794185,
+          "gap_mean": 0.2567810228332921,
+          "gap_std": 0.002887684421357156,
+          "gap_min": 0.25085051144396875,
+          "gap_max": 0.26087369861300846,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 3.929360967199296,
+      "score": 0.924238
+    },
+    {
+      "rank": 7,
+      "instances": [
+        "01. Test00-13.2/=>[0:1:1:54]"
+      ],
+      "products": [
+        "SOLID"
+      ],
+      "target_faces": {
+        "01. Test00-13.2/=>[0:1:1:54]": [
+          7,
+          8
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test00-13.2/=>[0:1:1:54]",
+            7
+          ],
+          [
+            "01. Test00-13.2/=>[0:1:1:54]",
+            8
+          ]
+        ]
+      },
+      "transform": [
+        [
+          1.0,
+          -1.8369701987199997e-16,
+          -1.83697019872e-16,
+          51.0
+        ],
+        [
+          -1.8369701987199997e-16,
+          1.1102230246251565e-16,
+          -1.0,
+          -86.42788868283715
+        ],
+        [
+          1.83697019872e-16,
+          1.0,
+          1.1102230246251565e-16,
+          -148.796709299
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            2.220446049250313e-16,
+            1.0,
+            -6.123233995740004e-17
+          ],
+          "t_minus": 0.0,
+          "t_plus": 6.149245027934624
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.7510483392794185,
+          "gap_mean": 0.2567810228332924,
+          "gap_std": 0.0028876844213555496,
+          "gap_min": 0.25085051144397985,
+          "gap_max": 0.2608736986129956,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 3.9293609671987504,
+      "score": 0.924238
+    },
+    {
+      "rank": 8,
+      "instances": [
+        "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1"
+      ],
+      "products": [
+        "1210 TL \u00d820 PILOT BORE"
+      ],
+      "target_faces": {
+        "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1": [
+          0,
+          4
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1",
+            0
+          ],
+          [
+            "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1",
+            4
+          ]
+        ]
+      },
+      "transform": [
+        [
+          1.317179698645532e-11,
+          -3.6739403975200644e-16,
+          -1.0,
+          283.4745351197505
+        ],
+        [
+          -3.6739403975200644e-16,
+          1.0,
+          -3.6739403975684566e-16,
+          -208.75258540069993
+        ],
+        [
+          1.0,
+          3.6739403975684566e-16,
+          1.317179698645532e-11,
+          -207.68420930037001
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            1.0,
+            2.2204460492503136e-16,
+            -1.3171630453001629e-11
+          ],
+          "t_minus": 0.0,
+          "t_plus": 2.681783180836905
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.6279119708645331,
+          "gap_mean": 0.19678102283329252,
+          "gap_std": 0.0028876844213586504,
+          "gap_min": 0.19085051144400156,
+          "gap_max": 0.20087369861303284,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 2.383897646862367,
+      "score": 0.887297
+    },
+    {
+      "rank": 9,
+      "instances": [
+        "01. Test01.1/01. Test00-08.1"
+      ],
+      "products": [
+        "01. Test00-08"
+      ],
+      "target_faces": {
+        "01. Test01.1/01. Test00-08.1": [
+          0,
+          2
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test01.1/01. Test00-08.1",
+            0
+          ],
+          [
+            "01. Test01.1/01. Test00-08.1",
+            2
+          ]
+        ]
+      },
+      "transform": [
+        [
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          -5.000000000000014
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          125.00000000000006
+        ],
+        [
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0,
+          -388.93342855279724
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            -0.0,
+            -0.0,
+            -1.0
+          ],
+          "t_minus": 1.190739667533053,
+          "t_plus": 1.494535418487234
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.6273200687352886,
+          "gap_mean": 0.5067810228332926,
+          "gap_std": 0.002887684421358644,
+          "gap_min": 0.5008505114439687,
+          "gap_max": 0.510873698613004,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.0,
+      "score": 0.887119
+    },
+    {
+      "rank": 10,
+      "instances": [
+        "01. Test01.1/01. Test00-08.1"
+      ],
+      "products": [
+        "01. Test00-08"
+      ],
+      "target_faces": {
+        "01. Test01.1/01. Test00-08.1": [
+          12,
+          13
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test01.1/01. Test00-08.1",
+            12
+          ],
+          [
+            "01. Test01.1/01. Test00-08.1",
+            13
+          ]
+        ]
+      },
+      "transform": [
+        [
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          175.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          125.00000000000004
+        ],
+        [
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0,
+          -388.91129313613067
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            -0.0,
+            -0.0,
+            -1.0
+          ],
+          "t_minus": 1.169788236432765,
+          "t_plus": 1.5154868495875224
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.6273200687352886,
+          "gap_mean": 0.5067810228332925,
+          "gap_std": 0.00288768442135586,
+          "gap_min": 0.5008505114439852,
+          "gap_max": 0.5108736986129987,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.0,
+      "score": 0.887119
+    },
+    {
+      "rank": 11,
+      "instances": [
+        "01. Test01.1/01. Test00-08.1"
+      ],
+      "products": [
+        "01. Test00-08"
+      ],
+      "target_faces": {
+        "01. Test01.1/01. Test00-08.1": [
+          14,
+          15
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test01.1/01. Test00-08.1",
+            14
+          ],
+          [
+            "01. Test01.1/01. Test00-08.1",
+            15
+          ]
+        ]
+      },
+      "transform": [
+        [
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          175.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -124.99999999999994
+        ],
+        [
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0,
+          -388.9112931361303
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            -0.0,
+            -0.0,
+            -1.0
+          ],
+          "t_minus": 1.169788236432765,
+          "t_plus": 1.5154868495875224
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.6273200687352886,
+          "gap_mean": 0.5067810228332925,
+          "gap_std": 0.002887684421358683,
+          "gap_min": 0.500850511443983,
+          "gap_max": 0.5108736986130094,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.0,
+      "score": 0.887119
+    },
+    {
+      "rank": 12,
+      "instances": [
+        "01. Test01.1/01. Test00-08.1"
+      ],
+      "products": [
+        "01. Test00-08"
+      ],
+      "target_faces": {
+        "01. Test01.1/01. Test00-08.1": [
+          16,
+          17
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test01.1/01. Test00-08.1",
+            16
+          ],
+          [
+            "01. Test01.1/01. Test00-08.1",
+            17
+          ]
+        ]
+      },
+      "transform": [
+        [
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          -5.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -124.99999999999996
+        ],
+        [
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0,
+          -388.9112931361303
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            -0.0,
+            -0.0,
+            -1.0
+          ],
+          "t_minus": 1.169788236432765,
+          "t_plus": 1.5154868495875224
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.6273200687352886,
+          "gap_mean": 0.5067810228332923,
+          "gap_std": 0.002887684421355988,
+          "gap_min": 0.5008505114439852,
+          "gap_max": 0.5108736986129969,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.0,
+      "score": 0.887119
+    },
+    {
+      "rank": 13,
+      "instances": [
+        "01. Test01.1/01. Test00-09.1"
+      ],
+      "products": [
+        "01. Test00-09"
+      ],
+      "target_faces": {
+        "01. Test01.1/01. Test00-09.1": [
+          0,
+          2
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test01.1/01. Test00-09.1",
+            0
+          ],
+          [
+            "01. Test01.1/01. Test00-09.1",
+            2
+          ]
+        ]
+      },
+      "transform": [
+        [
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          -1065.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          125.0
+        ],
+        [
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0,
+          -388.9334285527983
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "t_minus": 1.1488368053324771,
+          "t_plus": 1.190739667533053
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.6273200687352886,
+          "gap_mean": 0.006781022833292144,
+          "gap_std": 0.002887684421346121,
+          "gap_min": 0.000850511443989177,
+          "gap_max": 0.010873698613099059,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.0,
+      "score": 0.887119
+    },
+    {
+      "rank": 14,
+      "instances": [
+        "01. Test01.1/01. Test00-09.1"
+      ],
+      "products": [
+        "01. Test00-09"
+      ],
+      "target_faces": {
+        "01. Test01.1/01. Test00-09.1": [
+          12,
+          13
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test01.1/01. Test00-09.1",
+            12
+          ],
+          [
+            "01. Test01.1/01. Test00-09.1",
+            13
+          ]
+        ]
+      },
+      "transform": [
+        [
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          -945.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          125.0
+        ],
+        [
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0,
+          -388.91129313613175
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            -0.0,
+            -0.0,
+            -1.0
+          ],
+          "t_minus": 1.169788236432765,
+          "t_plus": 1.1697882364327652
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.6273200687352886,
+          "gap_mean": 0.0067810228332945725,
+          "gap_std": 0.002887684421352244,
+          "gap_min": 0.000850511443989177,
+          "gap_max": 0.010873698613025784,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.0,
+      "score": 0.887119
+    },
+    {
+      "rank": 15,
+      "instances": [
+        "01. Test01.1/01. Test00-09.1"
+      ],
+      "products": [
+        "01. Test00-09"
+      ],
+      "target_faces": {
+        "01. Test01.1/01. Test00-09.1": [
+          14,
+          15
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test01.1/01. Test00-09.1",
+            14
+          ],
+          [
+            "01. Test01.1/01. Test00-09.1",
+            15
+          ]
+        ]
+      },
+      "transform": [
+        [
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          -945.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -125.0
+        ],
+        [
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0,
+          -388.9112931361314
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            -0.0,
+            -0.0,
+            -1.0
+          ],
+          "t_minus": 1.169788236432765,
+          "t_plus": 1.1697882364327652
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.6273200687352886,
+          "gap_mean": 0.00678102283329451,
+          "gap_std": 0.0028876844213521183,
+          "gap_min": 0.000850511443989177,
+          "gap_max": 0.010873698613025784,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.0,
+      "score": 0.887119
+    },
+    {
+      "rank": 16,
+      "instances": [
+        "01. Test01.1/01. Test00-09.1"
+      ],
+      "products": [
+        "01. Test00-09"
+      ],
+      "target_faces": {
+        "01. Test01.1/01. Test00-09.1": [
+          16,
+          17
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "01. Test01.1/01. Test00-09.1",
+            16
+          ],
+          [
+            "01. Test01.1/01. Test00-09.1",
+            17
+          ]
+        ]
+      },
+      "transform": [
+        [
+          -1.0,
+          0.0,
+          1.2246467991473532e-16,
+          -1065.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -125.0
+        ],
+        [
+          -1.2246467991473532e-16,
+          0.0,
+          -1.0,
+          -388.9112931361314
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            -0.0,
+            -0.0,
+            -1.0
+          ],
+          "t_minus": 1.169788236432765,
+          "t_plus": 1.1697882364327652
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.6273200687352886,
+          "gap_mean": 0.006781022833292082,
+          "gap_std": 0.0028876844213459895,
+          "gap_min": 0.000850511443989177,
+          "gap_max": 0.010873698613099059,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.0,
+      "score": 0.887119
+    },
+    {
+      "rank": 17,
+      "instances": [
+        "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1"
+      ],
+      "products": [
+        "1210 TL \u00d820 PILOT BORE"
+      ],
+      "target_faces": {
+        "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1": [
+          5,
+          6
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1",
+            5
+          ],
+          [
+            "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1",
+            6
+          ]
+        ]
+      },
+      "transform": [
+        [
+          1.317179698645532e-11,
+          -3.6739403975200644e-16,
+          -1.0,
+          283.472802293713
+        ],
+        [
+          -3.6739403975200644e-16,
+          1.0,
+          -3.6739403975684566e-16,
+          -247.24741459889992
+        ],
+        [
+          1.0,
+          3.6739403975684566e-16,
+          1.317179698645532e-11,
+          -207.68420930037001
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            1.0,
+            3.885780586188049e-16,
+            -1.317168596415286e-11
+          ],
+          "t_minus": 0.0,
+          "t_plus": 2.6852750860202863
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.6254250609800057,
+          "gap_mean": 0.1967810228332926,
+          "gap_std": 0.002887684421358994,
+          "gap_min": 0.19085051144399623,
+          "gap_max": 0.20087369861302928,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 2.4272001245050943,
+      "score": 0.886551
+    },
+    {
+      "rank": 18,
+      "instances": [
+        "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1"
+      ],
+      "products": [
+        "1210 TL \u00d820 PILOT BORE"
+      ],
+      "target_faces": {
+        "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1": [
+          8,
+          9,
+          10
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1",
+            8
+          ],
+          [
+            "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1",
+            9
+          ],
+          [
+            "Product2.1/Product3.1/01. Test00-1210 TL 20 PILOT BORE.1",
+            10
+          ]
+        ]
+      },
+      "transform": [
+        [
+          1.317179698645532e-11,
+          -3.6739403975200644e-16,
+          -1.0,
+          283.33748872714847
+        ],
+        [
+          -3.6739403975200644e-16,
+          1.0,
+          -3.6739403975684566e-16,
+          -227.9999999997999
+        ],
+        [
+          1.0,
+          3.6739403975684566e-16,
+          1.317179698645532e-11,
+          -241.02170930036823
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            1.0,
+            3.885780586188048e-16,
+            -1.3171574941850395e-11
+          ],
+          "t_minus": 0.0,
+          "t_plus": 2.82145938817216
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.6092190224204083,
+          "gap_mean": 0.1967810228332926,
+          "gap_std": 0.002887684421359022,
+          "gap_min": 0.1908505114439878,
+          "gap_max": 0.20087369861302395,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 7.149179995926565,
+      "score": 0.881689
+    },
+    {
+      "rank": 19,
+      "instances": [
+        "TOS Svitavy 125.1/Assem1.1/Main Body.1"
+      ],
+      "products": [
+        "Main Body"
+      ],
+      "target_faces": {
+        "TOS Svitavy 125.1/Assem1.1/Main Body.1": [
+          574,
+          575
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Main Body.1",
+            574
+          ],
+          [
+            "TOS Svitavy 125.1/Assem1.1/Main Body.1",
+            575
+          ]
+        ]
+      },
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -57.600000006
+        ],
+        [
+          0.0,
+          -0.5000000000001898,
+          -0.8660254037843291,
+          8.873021607312886
+        ],
+        [
+          0.0,
+          0.8660254037843291,
+          -0.5000000000001898,
+          5.122841414856457
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            -0.0,
+            -0.8660254037843291,
+            -0.5000000000001898
+          ],
+          "t_minus": 0.6040995967249798,
+          "t_plus": 0.7752029507106672
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.500031582773675,
+          "gap_mean": 0.00678102283329209,
+          "gap_std": 0.0028876844213553223,
+          "gap_min": 0.000850511443979407,
+          "gap_max": 0.010873698612984928,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.2620188516130364,
+      "score": 0.848933
+    },
+    {
+      "rank": 20,
+      "instances": [
+        "TOS Svitavy 125.1/Assem1.1/Main Body.1"
+      ],
+      "products": [
+        "Main Body"
+      ],
+      "target_faces": {
+        "TOS Svitavy 125.1/Assem1.1/Main Body.1": [
+          576,
+          577
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Main Body.1",
+            576
+          ],
+          [
+            "TOS Svitavy 125.1/Assem1.1/Main Body.1",
+            577
+          ]
+        ]
+      },
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -57.600000006000016
+        ],
+        [
+          0.0,
+          -0.5000000000001898,
+          0.8660254037843291,
+          -8.873021608494842
+        ],
+        [
+          0.0,
+          -0.8660254037843291,
+          -0.5000000000001898,
+          5.122841412846057
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            0.0,
+            0.8660254037843291,
+            -0.50000000000019
+          ],
+          "t_minus": 0.6040995967249798,
+          "t_plus": 0.7752029507106672
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.500031582773675,
+          "gap_mean": 0.0067810228332922775,
+          "gap_std": 0.0028876844213535156,
+          "gap_min": 0.0008505114439945061,
+          "gap_max": 0.010873698612994698,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.26201885165727123,
+      "score": 0.848933
+    },
+    {
+      "rank": 21,
+      "instances": [
+        "TOS Svitavy 125.1/Assem1.1/Main Body.1"
+      ],
+      "products": [
+        "Main Body"
+      ],
+      "target_faces": {
+        "TOS Svitavy 125.1/Assem1.1/Main Body.1": [
+          584,
+          585
+        ]
+      },
+      "correspondence": {
+        "252": [
+          [
+            "TOS Svitavy 125.1/Assem1.1/Main Body.1",
+            584
+          ],
+          [
+            "TOS Svitavy 125.1/Assem1.1/Main Body.1",
+            585
+          ]
+        ]
+      },
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -57.600000006
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.1835729786048055e-09
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -10.245682827698895
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "EXACT_FIT",
+      "motion": "CYLINDRICAL",
+      "flags": {
+        "modelled_zero_gap": false,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            -0.0,
+            -6.12323399574e-17,
+            1.0
+          ],
+          "t_minus": 0.6040995967249798,
+          "t_plus": 0.7752029507106672
+        }
+      ],
+      "per_face": {
+        "252": {
+          "overlap": 0.500031582773675,
+          "gap_mean": 0.0067810228332924865,
+          "gap_std": 0.0028876844213548765,
+          "gap_min": 0.000850511443979407,
+          "gap_max": 0.01087369861298404,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.26203179850994385,
+      "score": 0.848933
+    }
+  ]
+}

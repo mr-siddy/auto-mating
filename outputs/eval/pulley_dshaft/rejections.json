@@ -1,0 +1,85 @@
+{
+  "run": {
+    "part": "fixtures/generated/pulley_dshaft/part.step",
+    "assembly": "fixtures/generated/pulley_dshaft/assembly.step",
+    "face_ids": [
+      3,
+      4
+    ],
+    "config_digest": "9d4098bec18d",
+    "versions": {
+      "cadquery-ocp-novtk": "8.0.1.1.0",
+      "build123d": "0.13.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "shapely": "2.2.0",
+      "trimesh": "5.1.1"
+    },
+    "counts": {
+      "instances": 4,
+      "target_logical_faces": 26,
+      "self_instances": [
+        "Pulley"
+      ],
+      "hypotheses": 2,
+      "accepted": 1,
+      "rejected": {
+        "DUPLICATE": 1
+      },
+      "interference_checks": 20,
+      "interference_pruned": 0,
+      "interference_rechecks": 13,
+      "interference_empty_booleans": 0,
+      "interference_s": 0.189,
+      "interference_by_instance": {
+        "Motor": {
+          "calls": 20,
+          "s": 0.191,
+          "fail": 2,
+          "boolean_failed": 0
+        }
+      }
+    },
+    "self_check": {
+      "status": "not_applicable",
+      "instances": [
+        {
+          "instance": "Pulley",
+          "status": "not_in_contact"
+        }
+      ]
+    },
+    "log": [],
+    "status": "OK",
+    "timings_s": {
+      "load_part": 0.009,
+      "load_assembly": 0.023,
+      "index": 0.001,
+      "search_verify": 0.2,
+      "dedupe_selfcheck": 0.0,
+      "render": 0.132,
+      "total": 0.365
+    }
+  },
+  "counts": {
+    "DUPLICATE": 1
+  },
+  "rejections": [
+    {
+      "reason": "DUPLICATE",
+      "instances": [
+        "Motor"
+      ],
+      "target_faces": {
+        "Motor": [
+          6,
+          8
+        ]
+      },
+      "measured": {
+        "skipped_before_verification": 1.0
+      },
+      "thresholds": {}
+    }
+  ]
+}

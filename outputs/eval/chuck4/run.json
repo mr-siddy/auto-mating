@@ -1,0 +1,66 @@
+{
+  "part": "fixtures/generated/chuck4/part.step",
+  "assembly": "fixtures/generated/chuck4/assembly.step",
+  "face_ids": [
+    8,
+    10,
+    12,
+    14
+  ],
+  "config_digest": "9d4098bec18d",
+  "versions": {
+    "cadquery-ocp-novtk": "8.0.1.1.0",
+    "build123d": "0.13.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "shapely": "2.2.0",
+    "trimesh": "5.1.1"
+  },
+  "counts": {
+    "instances": 3,
+    "target_logical_faces": 44,
+    "self_instances": [
+      "Key"
+    ],
+    "hypotheses": 32,
+    "accepted": 4,
+    "rejected": {
+      "INCOMPLETE_COVERAGE": 268,
+      "DUPLICATE": 25,
+      "INTERFERENCE": 3
+    },
+    "interference_checks": 87,
+    "interference_pruned": 139,
+    "interference_rechecks": 52,
+    "interference_empty_booleans": 0,
+    "interference_s": 0.495,
+    "interference_by_instance": {
+      "Body": {
+        "calls": 87,
+        "s": 0.495,
+        "fail": 15,
+        "boolean_failed": 0
+      }
+    }
+  },
+  "self_check": {
+    "status": "not_applicable",
+    "instances": [
+      {
+        "instance": "Key",
+        "status": "not_in_contact"
+      }
+    ]
+  },
+  "log": [],
+  "status": "OK",
+  "timings_s": {
+    "load_part": 0.018,
+    "load_assembly": 0.034,
+    "index": 0.004,
+    "search_verify": 0.691,
+    "dedupe_selfcheck": 0.0,
+    "render": 0.298,
+    "total": 1.045
+  }
+}

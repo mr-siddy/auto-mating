@@ -1,0 +1,194 @@
+{
+  "run": {
+    "part": "fixtures/generated/pulley_dshaft/part.step",
+    "assembly": "fixtures/generated/pulley_dshaft/assembly.step",
+    "face_ids": [
+      3,
+      4
+    ],
+    "config_digest": "9d4098bec18d",
+    "versions": {
+      "cadquery-ocp-novtk": "8.0.1.1.0",
+      "build123d": "0.13.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "shapely": "2.2.0",
+      "trimesh": "5.1.1"
+    },
+    "counts": {
+      "instances": 4,
+      "target_logical_faces": 26,
+      "self_instances": [
+        "Pulley"
+      ],
+      "hypotheses": 2,
+      "accepted": 1,
+      "rejected": {
+        "DUPLICATE": 1
+      },
+      "interference_checks": 20,
+      "interference_pruned": 0,
+      "interference_rechecks": 13,
+      "interference_empty_booleans": 0,
+      "interference_s": 0.189,
+      "interference_by_instance": {
+        "Motor": {
+          "calls": 20,
+          "s": 0.191,
+          "fail": 2,
+          "boolean_failed": 0
+        }
+      }
+    },
+    "self_check": {
+      "status": "not_applicable",
+      "instances": [
+        {
+          "instance": "Pulley",
+          "status": "not_in_contact"
+        }
+      ]
+    },
+    "log": [],
+    "status": "OK",
+    "timings_s": {
+      "load_part": 0.009,
+      "load_assembly": 0.023,
+      "index": 0.001,
+      "search_verify": 0.2,
+      "dedupe_selfcheck": 0.0,
+      "render": 0.132,
+      "total": 0.365
+    }
+  },
+  "selection": {
+    "part": "fixtures/generated/pulley_dshaft/part.step",
+    "face_ids": [
+      3,
+      4
+    ],
+    "logical_faces": 2,
+    "node_face_ids": [
+      [
+        3
+      ],
+      [
+        4
+      ]
+    ],
+    "skipped_face_ids": [],
+    "symmetries": 1,
+    "anchor": [
+      0,
+      1
+    ],
+    "L": 41.3076030406524,
+    "degenerate": false,
+    "bands": {
+      "L": 41.3076030406524,
+      "lin_tol": 0.005,
+      "ang_tol": 0.008726646259971648,
+      "eps_exact": 0.0826152060813048,
+      "g_max": 1.2392280912195721,
+      "i_max": 0.206538015203262,
+      "overlap_min": 0.5,
+      "slide_abs": 2.0,
+      "slide_rel": 0.25,
+      "sigma_tol": 1e-06
+    }
+  },
+  "matches": [
+    {
+      "rank": 1,
+      "instances": [
+        "Motor"
+      ],
+      "products": [
+        "Motor"
+      ],
+      "target_faces": {
+        "Motor": [
+          6,
+          8
+        ]
+      },
+      "correspondence": {
+        "3": [
+          [
+            "Motor",
+            6
+          ]
+        ],
+        "4": [
+          [
+            "Motor",
+            8
+          ]
+        ]
+      },
+      "transform": [
+        [
+          -0.11991689219436297,
+          0.03157253172876911,
+          -0.9922817715783563,
+          -292.9066046489621
+        ],
+        [
+          0.5615485601832396,
+          -0.8220848073853195,
+          -0.09402012562410388,
+          187.69464258766106
+        ],
+        [
+          -0.8187082224593667,
+          -0.5684890013944665,
+          0.08085234548821922,
+          247.8833830494065
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "verdict": "SLIDING_FIT",
+      "motion": "PRISMATIC",
+      "flags": {
+        "modelled_zero_gap": true,
+        "unverified_interference": false
+      },
+      "travel": [
+        {
+          "direction": [
+            -0.9922817715783563,
+            -0.09402012562410678,
+            0.0808523454882164
+          ],
+          "t_minus": 2.8479656002637297,
+          "t_plus": 14.651290453481401
+        }
+      ],
+      "per_face": {
+        "3": {
+          "overlap": 1.0,
+          "gap_mean": -0.02197474960544267,
+          "gap_std": 0.008520682134903835,
+          "gap_min": -0.03126574666672077,
+          "gap_max": -0.009817592360553462,
+          "normal_opposition": 0.9999999999999997
+        },
+        "4": {
+          "overlap": 0.9999999999999826,
+          "gap_mean": 4.779510121011298e-14,
+          "gap_std": 9.717940111413374e-15,
+          "gap_min": 2.930988785010413e-14,
+          "gap_max": 6.661338147750939e-14,
+          "normal_opposition": 1.0
+        }
+      },
+      "interference_volume": 0.0,
+      "score": 0.999312
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "scenario": "lathe_pinion_journal",
+  "report_only": true,
+  "assembly_path_env": "AUTOMATE_LATHE",
+  "assembly_path_default": "/Users/sidgraph/cad_design/lathe-wm290-1.snapshot.7/WM290V_RedrawStart.stp",
+  "extract_instance": "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1",
+  "faces": [252, 253],
+  "expected": [
+    {"instance": "TOS Svitavy 125.1/Assem1.1/Main Body.1", "count": 3, "verdict": "EXACT_FIT", "motion": "CYLINDRICAL"}
+  ],
+  "forbidden": [],
+  "self_instance": "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1",
+  "seed": null,
+  "selection": "The pinion's r = 4 journal (faces 252 + 253, one logical cylinder). In situ only 25 % of it lies in the r = 4.0068 body bores (faces 584/585).",
+  "observed": {
+    "status": "OK", "matches": 21, "on_main_body": 3, "runtime_s": 185, "self_check": "not_applicable (in-situ overlap 0.25 < overlap_min)",
+    "main_body": "3 x EXACT_FIT CYLINDRICAL, gap 0.0068 mm, overlap 0.50, travel 0.60 + 0.78 mm",
+    "other_matches": "18 more r = 4.0-4.5 holes elsewhere (Test00-01/-08/-09/-13, taper-lock pilot bore), all EXACT_FIT CYLINDRICAL with gaps 0.007-0.51 mm: a single cylinder constrains only radius, so every hole within [-i_max, g_max] of r = 4 with room for the journal fits (design 16: under-constrained selections)",
+    "alternative_r11_faces_14_15": "selecting the r = 11 journal (faces 14, 15; overlap 1.0 in situ) instead gives exactly 3 matches, all on Main Body.1: SLIDING_FIT CYLINDRICAL, modelled_zero_gap, travel 0 + 5.76 mm (>= 2 delta), self-check pass on all three pinions, 195 s"
+  },
+  "notes": "Bonus 'or similar' case on the brief's file (design 12). Precision fails by design for a one-cylinder selection; matching code deliberately not changed for it (T09 plan)."
+}

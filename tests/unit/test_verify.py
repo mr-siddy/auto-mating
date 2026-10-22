@@ -1,3 +1,4 @@
+import dataclasses
 import math
 
 import numpy as np
@@ -99,6 +100,10 @@ def test_interference_checker(tmp_path, cfg):
     deep[:3, 3] = [0, 0, 10.0]                      # 5 mm through the floor
     ok, vol, depth, _ = chk.check(deep, ["Block"])
     assert not ok and vol > 100 and depth == pytest.approx(5.0, abs=0.3)
+
+    sheets = dict(insts, Other=dataclasses.replace(insts["Other"], is_sheet=True))
+    ok, vol, depth, unverified = InterferenceChecker(part, sheets, cfg, cfg.bands(L=20.0)).check(seated, ["Other"])
+    assert ok and vol is None and depth is None and unverified
 
 
 def test_point_triangle_distance_matches_dense_sampling():

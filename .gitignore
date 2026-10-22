@@ -5,3 +5,4 @@ __pycache__/
 /outputs/tmp/
 /fixtures/generated/
 /.claude/
+.DS_Store

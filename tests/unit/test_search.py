@@ -109,3 +109,47 @@ def test_coaxial_selection_uses_fallback():
     hyps = [h for h in generate(d, idx, choose_anchor(d, b, lambda i, j: 1), b, CFG) if isinstance(h, Hypothesis)]
     assert hyps and all(not h.rotation_fixed for h in hyps)
     assert all(h.instance_ids == ["Bore"] for h in hyps)
+
+
+def test_generate_reuses_precomputed_anchor_pairs(monkeypatch):
+    import automate.search as search
+
+    insts, _ = _scene()
+    idx = TargetIndex(insts, exclude=set())
+    d, b = _desc_and_bands()
+    cache = {}
+
+    def count(i, j):
+        cache[(i, j)] = anchor_pairs(d, idx, i, j, b)
+        return len(cache[(i, j)])
+
+    anchor = choose_anchor(d, b, count)
+    expected = [(h.instance_ids, np.round(h.T, 9).tolist()) for h in generate(d, idx, anchor, b, CFG)
+                if isinstance(h, Hypothesis)]
+
+    def boom(*a, **k):
+        raise AssertionError("anchor_pairs recomputed")
+
+    monkeypatch.setattr(search, "anchor_pairs", boom)
+    got = [(h.instance_ids, np.round(h.T, 9).tolist())
+           for h in generate(d, idx, anchor, b, CFG, pairs=cache[anchor]) if isinstance(h, Hypothesis)]
+    assert got == expected and len(got) == 16
+
+
+def test_near_pairs_matches_brute_force():
+    rng = np.random.default_rng(3)
+    insts = []
+    for k in range(4):
+        lfs = [plane_patch(rng.uniform(-30, 30, 3), rng.normal(size=3), *rng.uniform(1, 25, 2), lid=i, members=(i,))
+               for i in range(40)]
+        insts.append(_inst(f"I{k}", lfs))
+    idx = TargetIndex(insts, exclude=set())
+    n = len(idx.faces)
+    ia = sorted(rng.choice(n, 90, replace=False).tolist())
+    ib = sorted(rng.choice(n, 70, replace=False).tolist())
+    ref = sorted((a, b) for a in ia for b in ib
+                 if a != b and idx.inst_of[a] == idx.inst_of[b]
+                 and np.linalg.norm(idx.centers[a] - idx.centers[b]) <= 5.0 + idx.radii[a] + idx.radii[b])
+    got = idx.near_pairs(ia, ib, 5.0)
+    assert got == ref and len(ref) > 50
+    assert idx.near_pairs([], ib, 5.0) == [] and idx.near_pairs(ia, [], 5.0) == []

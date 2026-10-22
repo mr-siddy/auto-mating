@@ -178,13 +178,19 @@ def run_match(part_path, face_ids: list[int], assembly_path, out_dir: Path, cfg:
     bands = cfg.bands(desc.L, part.model_tol)
     self_ids = find_self_instances(part, instances)
     index = TargetIndex(instances, set() if cfg.include_self_shape else set(self_ids))
-    anchor = choose_anchor(desc, bands, lambda i, j: len(anchor_pairs(desc, index, i, j, bands)))
+    pair_cache: dict[tuple[int, int], list[tuple[int, int]]] = {}
+
+    def count_pairs(i: int, j: int) -> int:
+        pair_cache[(i, j)] = anchor_pairs(desc, index, i, j, bands)
+        return len(pair_cache[(i, j)])
+
+    anchor = choose_anchor(desc, bands, count_pairs)
     t = tick("index", t)
     checker = InterferenceChecker(part, by_id, cfg, bands)
     raw: list[Match] = []
     n_hyp = 0
     log_lines: list[str] = []
-    for h in generate(desc, index, anchor, bands, cfg, log=log_lines.append):
+    for h in generate(desc, index, anchor, bands, cfg, log=log_lines.append, pairs=pair_cache.get(anchor)):
         if isinstance(h, Rejection):
             rejlog.add(h)
             continue

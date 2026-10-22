@@ -165,3 +165,135 @@ def evaluate_contacts(selected_world: list[LogicalFace], targets_per_node: list[
     if ov < bands.overlap_min:
         return ev, ReasonCode.LOW_OVERLAP, {"overlap": ov, "overlap_min": bands.overlap_min}
     return ev, None, {}
+
+
+# ---------------------------------------------------------------- interference (solids)
+
+def _point_triangle_distance(p: np.ndarray, a: np.ndarray, b: np.ndarray, c: np.ndarray) -> np.ndarray:
+    """Exact distance from points p (n,3) to triangles (a,b,c) (n,3 each), row-wise (Ericson 5.1.5)."""
+    ab, ac, ap = b - a, c - a, p - a
+    d1, d2 = (ab * ap).sum(1), (ac * ap).sum(1)
+    bp = p - b
+    d3, d4 = (ab * bp).sum(1), (ac * bp).sum(1)
+    cp = p - c
+    d5, d6 = (ab * cp).sum(1), (ac * cp).sum(1)
+    va = d3 * d6 - d5 * d4
+    vb = d5 * d2 - d1 * d6
+    vc = d1 * d4 - d3 * d2
+    with np.errstate(divide="ignore", invalid="ignore"):
+        denom = va + vb + vc
+        v = np.where(denom != 0, vb / denom, 0.0)
+        w = np.where(denom != 0, vc / denom, 0.0)
+        q = a + ab * v[:, None] + ac * w[:, None]                                   # interior
+        # edges
+        t_ab = np.where(d1 - d3 != 0, d1 / (d1 - d3), 0.0)
+        t_ac = np.where(d2 - d6 != 0, d2 / (d2 - d6), 0.0)
+        t_bc = np.where((d4 - d3) + (d5 - d6) != 0, (d4 - d3) / ((d4 - d3) + (d5 - d6)), 0.0)
+    e_bc = (va <= 0) & (d4 - d3 >= 0) & (d5 - d6 >= 0)
+    q = np.where(e_bc[:, None], b + (c - b) * t_bc[:, None], q)
+    e_ac = (vb <= 0) & (d2 >= 0) & (d6 <= 0)
+    q = np.where(e_ac[:, None], a + ac * t_ac[:, None], q)
+    e_ab = (vc <= 0) & (d1 >= 0) & (d3 <= 0)
+    q = np.where(e_ab[:, None], a + ab * t_ab[:, None], q)
+    # vertices (checked last so they take precedence)
+    q = np.where(((d6 >= 0) & (d5 <= d6))[:, None], c, q)
+    q = np.where(((d3 >= 0) & (d4 <= d3))[:, None], b, q)
+    q = np.where(((d1 <= 0) & (d2 <= 0))[:, None], a, q)
+    return np.linalg.norm(p - q, axis=1)
+
+
+class _MeshDistance:
+    """Unsigned distance from points to a triangle mesh (exact on the mesh), pruned with KD-trees."""
+
+    def __init__(self, verts: np.ndarray, tris: np.ndarray) -> None:
+        self.A, self.Bv, self.C = verts[tris[:, 0]], verts[tris[:, 1]], verts[tris[:, 2]]
+        cen = (self.A + self.Bv + self.C) / 3
+        self.rad = np.max(np.stack([np.linalg.norm(x - cen, axis=1) for x in (self.A, self.Bv, self.C)]), axis=0)
+        self.rmax = float(self.rad.max()) if len(self.rad) else 0.0
+        self.ctree = cKDTree(cen)
+        self.vtree = cKDTree(verts)
+
+    def __call__(self, pts: np.ndarray) -> np.ndarray:
+        ub, _ = self.vtree.query(pts)                      # nearest mesh vertex bounds the distance from above
+        out = np.empty(len(pts))
+        for i, (p, u) in enumerate(zip(pts, ub)):
+            cand = np.asarray(self.ctree.query_ball_point(p, u + self.rmax), dtype=int)
+            if len(cand) == 0:
+                out[i] = u
+                continue
+            P = np.broadcast_to(p, (len(cand), 3))
+            out[i] = min(u, float(_point_triangle_distance(P, self.A[cand], self.Bv[cand], self.C[cand]).min()))
+        return out
+
+
+class InterferenceChecker:
+    """Exact interference of the moved selected part against target instances' solids.
+
+    check(T, ids): bounding boxes first, then the OCCT common volume. A volume above
+    common_volume_rel * part.volume triggers probing: part mesh vertices + face samples moved by T
+    that lie inside a target give depth = max distance to that target's boundary; fail if > i_max.
+    Sheet targets are skipped and reported as unverified.
+    """
+
+    def __init__(self, part: Instance, instances: dict[str, Instance], cfg: Config, bands: Bands,
+                 max_probes: int = 1500) -> None:
+        self.part, self.instances, self.cfg, self.bands = part, instances, cfg, bands
+        pts = [f.verts for f in part.faces if len(f.verts)] + [f.samples for f in part.faces if len(f.samples)]
+        P = np.vstack(pts) if pts else np.zeros((0, 3))
+        if len(P) > max_probes:
+            P = P[np.unique(np.linspace(0, len(P) - 1, max_probes).round().astype(int))]
+        self.probes = P
+        self._world: dict[str, object] = {}
+        self._boxes: dict[str, tuple[np.ndarray, np.ndarray] | None] = {}
+        self._dist: dict[str, _MeshDistance | None] = {}       # per shape_key, in the target's part frame
+
+    def _target(self, iid: str):
+        if iid not in self._world:
+            inst = self.instances[iid]
+            self._world[iid] = occ.transform_shape(inst.shape, inst.world)
+            self._boxes[iid] = occ.bbox(self._world[iid])
+        return self._world[iid], self._boxes[iid]
+
+    def _boundary_distance(self, inst: Instance, pts_world: np.ndarray) -> np.ndarray:
+        # occ.distance_to(solid, p) returns 0 for points inside a solid (BRepExtrema inner solution),
+        # so the distance to the boundary is measured on the target's face mesh instead.
+        if inst.shape_key not in self._dist:
+            vs, ts, off = [], [], 0
+            for f in inst.faces:
+                if len(f.verts) and len(f.tris):
+                    vs.append(f.verts)
+                    ts.append(f.tris + off)
+                    off += len(f.verts)
+            self._dist[inst.shape_key] = _MeshDistance(np.vstack(vs), np.vstack(ts)) if vs else None
+        md = self._dist[inst.shape_key]
+        if md is None:
+            return occ.distance_to(occ.transform_shape(inst.shape, inst.world), pts_world)
+        return md(transform_points(np.linalg.inv(inst.world), pts_world))
+
+    def check(self, T: np.ndarray, target_ids: list[str]) -> tuple[bool, float | None, float | None, bool]:
+        moved = occ.transform_shape(self.part.shape, T)
+        mbox = occ.bbox(moved)
+        probes = None
+        total, depth, unverified, checked = 0.0, 0.0, False, False
+        for iid in target_ids:
+            inst = self.instances[iid]
+            if inst.is_sheet:
+                unverified = True
+                continue
+            shape, box = self._target(iid)
+            checked = True
+            if box is None or mbox is None or np.any(mbox[0] > box[1]) or np.any(box[0] > mbox[1]):
+                continue
+            vol = occ.common_volume(moved, shape)
+            total += vol
+            if vol <= self.cfg.common_volume_rel * max(self.part.volume, 1e-12):
+                continue
+            if probes is None:
+                probes = transform_points(T, self.probes) if len(self.probes) else np.zeros((0, 3))
+            in_box = np.all((probes >= box[0]) & (probes <= box[1]), axis=1)
+            cand = probes[in_box]
+            inside = occ.points_inside(shape, cand) if len(cand) else np.zeros(0, bool)
+            if inside.any():
+                depth = max(depth, float(self._boundary_distance(inst, cand[inside]).max()))
+        ok = depth <= self.bands.i_max
+        return ok, (total if checked else None), (depth if checked else None), unverified

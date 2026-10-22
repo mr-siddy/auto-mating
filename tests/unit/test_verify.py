@@ -70,3 +70,45 @@ def test_evidence_invariant_under_rigid_motion():
         assert ev1[k].gap_mean == pytest.approx(ev0[k].gap_mean, abs=1e-9)
         assert ev1[k].overlap == pytest.approx(ev0[k].overlap, abs=1e-6)
         assert ev1[k].normal_opposition == pytest.approx(ev0[k].normal_opposition, abs=1e-9)
+
+
+from build123d import Box, Compound, Location, export_step
+
+from automate.load import load_assembly, load_part
+from automate.verify import InterferenceChecker
+
+
+def test_interference_checker(tmp_path, cfg):
+    block = Box(30, 30, 20) - Location((0, 0, 5)) * Box(8.2, 8.2, 10)       # socket depth 10 from top (z 0..10)
+    block.label = "Block"
+    sheet_like = Box(5, 5, 5).moved(Location((100, 0, 0)))
+    sheet_like.label = "Other"
+    p = tmp_path / "a.step"
+    export_step(Compound(label="Asm", children=[block, sheet_like]), str(p))
+    peg = Box(7.8, 7.8, 30)                                                  # centred, z -15..15
+    pp = tmp_path / "peg.step"
+    export_step(peg, str(pp))
+    insts = {i.instance_id: i for i in load_assembly(p, cfg)}
+    part = load_part(pp, cfg)
+    chk = InterferenceChecker(part, insts, cfg, cfg.bands(L=20.0))
+    seated = np.eye(4)
+    seated[:3, 3] = [0, 0, 15.0]                    # peg bottom at z=0 (socket floor), peg in socket: no overlap
+    ok, vol, depth, unverified = chk.check(seated, ["Block"])
+    assert ok and vol == pytest.approx(0.0, abs=1e-3) and not unverified
+    deep = np.eye(4)
+    deep[:3, 3] = [0, 0, 10.0]                      # 5 mm through the floor
+    ok, vol, depth, _ = chk.check(deep, ["Block"])
+    assert not ok and vol > 100 and depth == pytest.approx(5.0, abs=0.3)
+
+
+def test_point_triangle_distance_matches_dense_sampling():
+    from automate.verify import _point_triangle_distance
+
+    rng = np.random.default_rng(0)
+    a, b, c, p = (rng.normal(size=(100, 3)) for _ in range(4))
+    d = _point_triangle_distance(p, a, b, c)
+    uv = rng.random((20000, 2))
+    uv[uv.sum(1) > 1] = 1 - uv[uv.sum(1) > 1]
+    for i in range(len(p)):
+        dense = np.linalg.norm(a[i] + uv[:, :1] * (b[i] - a[i]) + uv[:, 1:] * (c[i] - a[i]) - p[i], axis=1).min()
+        assert d[i] <= dense + 1e-12 and d[i] == pytest.approx(dense, abs=0.03)

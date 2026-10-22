@@ -3,12 +3,13 @@ anchor choice (design 5)."""
 from __future__ import annotations
 
 import math
+from typing import Callable
 
 import numpy as np
 
-from automate.config import Bands
-from automate.geometry import line_distance
-from automate.model import ANALYTIC, Relation, Surface
+from automate.config import Bands, Config
+from automate.geometry import complement_lf, line_distance
+from automate.model import ANALYTIC, Descriptor, Instance, LogicalFace, Relation, Surface
 
 AXIAL = ("cylinder", "cone")
 
@@ -86,3 +87,91 @@ def node_compatible(sel: Surface, tgt: Surface, bands: Bands) -> bool:
         return abs(sel.size - tgt.size) <= bands.ang_tol
     g = node_gap(sel, tgt)
     return g is None or -bands.i_max <= g <= bands.g_max
+
+
+def _same_node(a: Surface, b: Surface, bands: Bands) -> bool:
+    """Exact (self) equivalence of two selection nodes, used for symmetries."""
+    if a.stype != b.stype or a.convexity != b.convexity:
+        return False
+    if a.size is None or b.size is None:
+        return a.size is None and b.size is None
+    return abs(a.size - b.size) <= (bands.ang_tol if a.stype == "cone" else bands.lin_tol)
+
+
+def find_symmetries(nodes: list[LogicalFace], bands: Bands, cap: int = 5000) -> list[tuple[int, ...]]:
+    """Permutations of nodes that preserve every node type/size and every pairwise relation."""
+    n = len(nodes)
+    surf = [x.surface for x in nodes]
+    rel = {(i, j): relation(surf[i], surf[j], bands) for i in range(n) for j in range(n) if i != j}
+    out: list[tuple[int, ...]] = []
+
+    def extend(perm: list[int]) -> None:
+        if len(out) >= cap:
+            return
+        k = len(perm)
+        if k == n:
+            out.append(tuple(perm))
+            return
+        for c in range(n):
+            if c in perm or not _same_node(surf[k], surf[c], bands):
+                continue
+            if all(relations_consistent(rel[(i, k)], rel[(perm[i], c)], bands)
+                   and relations_consistent(rel[(k, i)], rel[(c, perm[i])], bands) for i in range(k)):
+                extend(perm + [c])
+
+    extend([])
+    return out
+
+
+def selection_size(selected: list[LogicalFace]) -> float:
+    """L: bounding-box diagonal of the selected faces (mesh vertices, else samples)."""
+    V = np.vstack([l.verts if len(l.verts) else l.samples for l in selected])
+    return float(np.linalg.norm(V.max(axis=0) - V.min(axis=0)))
+
+
+def fixes_rotation(a: Surface, b: Surface, bands: Bands) -> bool:
+    """True if the two directions are not parallel, so together they fix the rotation."""
+    if a.direction is None or b.direction is None:
+        return False
+    return abs(float(a.direction @ b.direction)) < math.cos(bands.ang_tol)
+
+
+def build_descriptor(part: Instance, face_ids: list[int], cfg: Config) -> Descriptor:
+    if not face_ids:
+        raise SelectionError("no faces selected")
+    bad = [f for f in face_ids if f not in part.face_to_lid]
+    if bad:
+        raise SelectionError(f"face ids not in part (0..{len(part.face_to_lid) - 1}): {bad}")
+    lids = sorted({part.face_to_lid[f] for f in face_ids})
+    chosen = [part.logical[l] for l in lids]
+    supported = [l for l in chosen if l.surface.stype in ANALYTIC]
+    skipped = sorted(f for l in chosen if l.surface.stype not in ANALYTIC for f in l.members if f in face_ids)
+    if not supported:
+        raise SelectionError(f"no supported faces selected (planes, cylinders, cones, spheres); skipped {skipped}")
+    L = selection_size(supported)
+    bands = cfg.bands(L, part.model_tol)
+    nodes = [complement_lf(l) for l in supported]
+    surf = [x.surface for x in nodes]
+    rels = {(i, j): relation(surf[i], surf[j], bands)
+            for i in range(len(nodes)) for j in range(len(nodes)) if i != j}
+    rotation_fixable = any(fixes_rotation(surf[i], surf[j], bands)
+                           for i in range(len(nodes)) for j in range(i + 1, len(nodes)))
+    degenerate = (len(nodes) == 1 and surf[0].stype == "plane") or (
+        all(s.stype == "plane" for s in surf) and not rotation_fixable)
+    return Descriptor(
+        selected=supported, nodes=nodes,
+        node_face_ids=[[f for f in l.members if f in face_ids] or list(l.members) for l in supported],
+        relations=rels, symmetries=find_symmetries(nodes, bands), L=L, skipped_face_ids=skipped,
+        degenerate=degenerate,
+    )
+
+
+def choose_anchor(desc: Descriptor, bands: Bands, count: Callable[[int, int], int]) -> tuple[int, ...]:
+    """Most selective node pair, preferring pairs that fix rotation (design 5, step 5)."""
+    n = len(desc.nodes)
+    if n == 1:
+        return (0,)
+    pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
+    fixing = [p for p in pairs if fixes_rotation(desc.nodes[p[0]].surface, desc.nodes[p[1]].surface, bands)]
+    pool = fixing or pairs
+    return min(pool, key=lambda p: (count(*p), p))

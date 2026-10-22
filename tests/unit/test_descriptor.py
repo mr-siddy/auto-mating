@@ -67,3 +67,52 @@ def test_axis_relations():
     rp = relation(p, a, B)
     assert rp.kind == "axis-plane" and rp.dist == pytest.approx(0.0)
     assert relation(a, p, B) == rp                                  # axis-plane is order-independent
+
+
+from automate.descriptor import SelectionError, build_descriptor, choose_anchor, find_symmetries, fixes_rotation
+from automate.geometry import complement_lf
+from automate.model import Instance
+
+
+def _fake_part(lfs):
+    return Instance(instance_id="PART", product="p", world=np.eye(4), is_sheet=False, shape=None, faces=[],
+                    logical=lfs, face_to_lid={m: l.lid for l in lfs for m in l.members}, model_tol=1e-7,
+                    volume=1.0, area=1.0, shape_key="k")
+
+
+def test_square_flats_have_eight_symmetries():
+    nodes = [complement_lf(l) for l in square_peg(7.8)]
+    syms = find_symmetries(nodes, B)
+    assert len(syms) == 8 and (0, 1, 2, 3) in syms
+
+
+def test_build_descriptor_complements_and_sizes():
+    part = _fake_part(square_peg(7.8, height=13.0))
+    d = build_descriptor(part, [0, 1, 2, 3], load_config())
+    assert len(d.nodes) == 4 and d.node_face_ids == [[0], [1], [2], [3]]
+    assert d.nodes[0].surface.direction == pytest.approx(-d.selected[0].surface.direction)
+    assert d.L == pytest.approx(math.sqrt(7.8**2 + 7.8**2 + 13.0**2), rel=0.05)
+    assert len(d.symmetries) == 8 and not d.degenerate
+    assert set(d.relations) == {(i, j) for i in range(4) for j in range(4) if i != j}
+
+
+def test_bad_face_ids_raise():
+    with pytest.raises(SelectionError):
+        build_descriptor(_fake_part(square_peg()), [99], load_config())
+
+
+def test_single_plane_is_degenerate():
+    d = build_descriptor(_fake_part(square_peg()), [0], load_config())
+    assert d.degenerate
+
+
+def test_anchor_prefers_rotation_fixing_and_selective():
+    part = _fake_part(square_peg(7.8))
+    d = build_descriptor(part, [0, 1, 2, 3], load_config())
+    counts = {(0, 1): 50, (0, 2): 1, (0, 3): 40, (1, 2): 30, (1, 3): 2, (2, 3): 60}
+    a = choose_anchor(d, B, lambda i, j: counts[(min(i, j), max(i, j))])
+    # (0,2) and (1,3) are opposite (parallel) flats -> they do not fix rotation, despite low counts.
+    # Among rotation-fixing pairs the smallest count is (1,2) = 30.
+    assert a == (1, 2)
+    assert fixes_rotation(d.nodes[1].surface, d.nodes[2].surface, B)
+    assert not fixes_rotation(d.nodes[0].surface, d.nodes[2].surface, B)

@@ -78,3 +78,171 @@ class TargetIndex:
             return []
         hits = self._tree.query_ball_point(np.atleast_2d(pts), radius)
         return sorted({int(self._owner[h]) for row in hits for h in row})
+
+
+def anchor_pairs(desc: Descriptor, index: TargetIndex, i: int, j: int, bands: Bands) -> list[tuple[int, int]]:
+    ni, nj = desc.nodes[i].surface, desc.nodes[j].surface
+    ci, cj = index.compatible(ni, bands), index.compatible(nj, bands)
+    r_sel = desc.relations[(i, j)]
+    out = []
+    for a, b in index.near_pairs(ci, cj, desc.L + bands.g_max):
+        if relations_consistent(r_sel, relation(index.faces[a].lf.surface, index.faces[b].lf.surface, bands), bands):
+            out.append((a, b))
+    return out
+
+
+def _mean_samples(lfs: list[LogicalFace]) -> np.ndarray:
+    pts = np.vstack([lf.samples for lf in lfs])
+    w = np.concatenate([lf.weights for lf in lfs])
+    return (pts * w[:, None]).sum(axis=0) / w.sum()
+
+
+def _coincident(s: Surface, t: Surface, tol: float, bands: Bands) -> bool:
+    cos_ok = math.cos(2 * bands.ang_tol)
+    if s.stype == "plane":
+        return s.direction @ t.direction >= cos_ok and abs(t.direction @ (s.point - t.point)) <= tol
+    if s.stype == "cylinder":
+        return (abs(s.direction @ t.direction) >= cos_ok
+                and line_distance(s.point, s.direction, t.point, t.direction) <= tol)
+    if s.stype == "cone":
+        return (s.direction @ t.direction >= cos_ok
+                and np.linalg.norm(s.point - t.point) <= tol / max(math.sin(s.size), 0.05))
+    if s.stype == "sphere":
+        return np.linalg.norm(s.point - t.point) <= tol
+    return False
+
+
+def _rejection(reason: ReasonCode, index: TargetIndex, faces: list[int], **measured) -> Rejection:
+    tf: dict[str, list[int]] = {}
+    for k in faces:
+        f = index.faces[k]
+        tf.setdefault(f.instance_id, []).extend(f.lf.members)
+    return Rejection(reason, sorted(tf), {k: sorted(set(v)) for k, v in tf.items()},
+                     {k: float(v) for k, v in measured.items()}, {})
+
+
+def _pose_all(desc: Descriptor, corr: dict[int, list[int]], index: TargetIndex, bands: Bands,
+              near_R: np.ndarray | None):
+    """Poses (R, p, F, residual, rotation_fixed) over every correspondence in `corr`."""
+    pairs, sel_lfs, tgt_lfs = [], [], []
+    for k, fs in sorted(corr.items()):
+        for f in fs:
+            pairs.append((desc.nodes[k].surface, index.faces[f].lf.surface))
+            sel_lfs.append(desc.nodes[k])
+            tgt_lfs.append(index.faces[f].lf)
+    cands = rotation_candidates(pairs, bands)
+    if near_R is not None:
+        cands = sorted(cands, key=lambda rf: np.linalg.norm(rf[0] - near_R))[:1]
+    out = []
+    for R, fixed in cands:
+        prefer = _mean_samples(tgt_lfs) - R @ _mean_samples(sel_lfs)
+        out.append(solve_pose(pairs, bands, prefer, rotation=R)[0][:4] + (fixed,))
+    return out
+
+
+def _relations_ok(desc: Descriptor, corr: dict[int, list[int]], index: TargetIndex, bands: Bands) -> bool:
+    for (k, l), r in desc.relations.items():
+        if k in corr and l in corr:
+            sk, sl = index.faces[corr[k][0]].lf.surface, index.faces[corr[l][0]].lf.surface
+            if not relations_consistent(r, relation(sk, sl, bands), bands):
+                return False
+    return True
+
+
+def _to_hypothesis(R, p, res, fixed, corr: dict[int, list[int]], index: TargetIndex) -> Hypothesis:
+    return Hypothesis(R=R, p=p, corr={k: [(index.faces[f].instance_id, index.faces[f].lid) for f in fs]
+                                      for k, fs in sorted(corr.items())}, rotation_fixed=fixed, residual=float(res))
+
+
+def complete(desc: Descriptor, R: np.ndarray, p: np.ndarray, fixed: bool, corr: dict[int, list[int]],
+             index: TargetIndex, bands: Bands) -> Hypothesis | Rejection:
+    tol = 2 * bands.g_max + bands.lin_tol
+    T = make_T(R, p)
+    corr = {k: list(v) for k, v in corr.items()}
+    for k in range(len(desc.nodes)):
+        if k in corr:
+            continue
+        moved = transform_lf(desc.nodes[k], T)
+        keep = [f for f in index.faces_near(moved.samples, tol)
+                if node_compatible(moved.surface, index.faces[f].lf.surface, bands)
+                and _coincident(moved.surface, index.faces[f].lf.surface, tol, bands)]
+        if not keep:
+            return _rejection(ReasonCode.INCOMPLETE_COVERAGE, index, [f for fs in corr.values() for f in fs],
+                              node=k)
+        corr[k] = keep
+    R2, p2, _, res, fixed2 = _pose_all(desc, corr, index, bands, near_R=R)[0]
+    if not _relations_ok(desc, corr, index, bands):
+        return _rejection(ReasonCode.RELATION_MISMATCH, index, [f for fs in corr.values() for f in fs],
+                          residual=res)
+    return _to_hypothesis(R2, p2, res, fixed and fixed2, corr, index)
+
+
+def _dfs(desc: Descriptor, corr: dict[int, list[int]], order: list[int], index: TargetIndex, bands: Bands,
+         region: tuple[np.ndarray, float], inst: str, budget: list[int]) -> Iterator[dict[int, list[int]]]:
+    """Interpretation tree: relation-checked assignment of the remaining nodes within one instance."""
+    if budget[0] <= 0:
+        return
+    if not order:
+        yield corr
+        return
+    k, rest = order[0], order[1:]
+    centre, radius = region
+    for f in index.compatible(desc.nodes[k].surface, bands):
+        tf = index.faces[f]
+        if tf.instance_id != inst or np.linalg.norm(index.centers[f] - centre) > radius + index.radii[f]:
+            continue
+        trial = {**corr, k: [f]}
+        if _relations_ok(desc, trial, index, bands):
+            budget[0] -= 1
+            yield from _dfs(desc, trial, rest, index, bands, region, inst, budget)
+
+
+def _pose_key(R: np.ndarray, p: np.ndarray, corr: dict[int, list[int]], lin_tol: float) -> tuple:
+    return (tuple(np.round(R, 6).ravel()), tuple(np.round(p / max(lin_tol, 1e-9)).astype(int)),
+            tuple((k, tuple(v)) for k, v in sorted(corr.items())))
+
+
+def generate(desc: Descriptor, index: TargetIndex, anchor: tuple[int, ...], bands: Bands, cfg: Config,
+             log: Callable[[str], None] = lambda s: None) -> Iterator[Hypothesis | Rejection]:
+    max_res = 2 * bands.g_max + bands.i_max + bands.lin_tol
+    seen: set = set()
+    per_inst: dict[str, int] = {}
+    if len(anchor) == 1:
+        (i,) = anchor
+        starts = [((i,), (a,)) for a in index.compatible(desc.nodes[i].surface, bands)]
+    else:
+        i, j = anchor
+        starts = [((i, j), ab) for ab in anchor_pairs(desc, index, i, j, bands)]
+    for nodes, faces in starts:
+        inst = index.faces[faces[0]].instance_id
+        if per_inst.get(inst, 0) >= cfg.max_hypotheses_per_instance:
+            if per_inst[inst] == cfg.max_hypotheses_per_instance:
+                log(f"hypothesis cap reached for {inst}")
+                per_inst[inst] += 1
+            continue
+        corr0 = {n: [f] for n, f in zip(nodes, faces)}
+        for R, p, _, res, fixed in _pose_all(desc, corr0, index, bands, near_R=None):
+            if res > max_res:
+                continue
+            if fixed:
+                results = [complete(desc, R, p, True, corr0, index, bands)]
+            else:
+                centre = index.centers[faces[0]]
+                rest = [k for k in range(len(desc.nodes)) if k not in corr0]
+                results = []
+                for corr in _dfs(desc, corr0, rest, index, bands, (centre, desc.L + bands.g_max), inst, [1000]):
+                    for R2, p2, _, res2, fixed2 in _pose_all(desc, corr, index, bands, near_R=None):
+                        if res2 <= max_res:
+                            results.append(_to_hypothesis(R2, p2, res2, fixed2, corr, index))
+                if not results:
+                    results = [_rejection(ReasonCode.INCOMPLETE_COVERAGE, index, list(faces),
+                                          node=rest[0] if rest else -1)]
+            for r in results:
+                if isinstance(r, Hypothesis):
+                    key = _pose_key(r.R, r.p, {k: [index.index_of(iid, lid) for iid, lid in v]
+                                               for k, v in r.corr.items()}, bands.lin_tol)
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    per_inst[inst] = per_inst.get(inst, 0) + 1
+                yield r

@@ -29,14 +29,29 @@
     "matches": 3,
     "precision": 1.0,
     "recall": 1.0,
+    "verdicts": [
+      "SLIDING_FIT"
+    ],
+    "motions": [
+      "PRISMATIC"
+    ],
+    "travel_mm": [
+      [
+        16.64,
+        16.95
+      ],
+      [
+        16.64,
+        16.95
+      ],
+      [
+        16.64,
+        16.95
+      ]
+    ],
     "self_check": "pass",
-    "runtime_s": 194,
-    "verdict": "EXACT_FIT (expected SLIDING_FIT)",
-    "motion": "PRISMATIC",
-    "gaps_mm": 0.0,
-    "travel_mm": "t_minus 16.64 + t_plus 16.95 = 33.6 total",
-    "why_exact": "Sliding requires travel interval >= 2*delta = extent of the selected faces along the travel direction (slide_rel 0.5); the jaw's interval (33.6 mm) is just under its own guide length, so it is classified EXACT. Threshold semantics, not a geometry error.",
-    "history": "Before fix(search) 'nearest counterparts' this case was NO_MATCH (stepped slot faces pulled the pose); see T09 notes."
+    "runtime_s": 191.661,
+    "history": "NO_MATCH until fix(search) 'nearest counterparts' (stepped slot walls pulled the pose); EXACT until slide_rel 0.5 -> 0.25 (travel 33.6 mm vs guide ~34 mm)."
   },
-  "notes": "Bonus 'or similar' case on the brief's file. Finds all 3 slots after fix(search); verdict differs from the expectation because of the sliding-travel threshold (see observed.why_exact)."
+  "notes": "Bonus 'or similar' case on the brief's file: the chuck's jaws slide in the body's slots, like a vice jaw. Passes after the two fixes in observed.history."
 }

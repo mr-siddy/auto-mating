@@ -123,13 +123,13 @@ def test_empty_boolean_for_a_deep_pose_is_caught(tmp_path, cfg, monkeypatch):
 
     part, insts = _block_and_peg(tmp_path, cfg)
     chk = InterferenceChecker(part, insts, cfg, cfg.bands(L=20.0))
-    real, calls = occ.common_volume, []
+    real, calls = occ.common, []
 
     def flaky(a, b):
         calls.append(1)
-        return 0.0 if len(calls) == 1 else real(a, b)
+        return (0.0, None) if len(calls) == 1 else real(a, b)
 
-    monkeypatch.setattr(occ, "common_volume", flaky)
+    monkeypatch.setattr(occ, "common", flaky)
     deep = np.eye(4)
     deep[:3, 3] = [0, 0, 10.0]                                               # 5 mm through the floor
     ok, vol, depth, _ = chk.check(deep, ["Block"])
@@ -150,6 +150,19 @@ def test_negligible_volume_recheck_is_skipped_for_thin_overlaps_and_touching_pas
     floor = np.eye(4)
     floor[:3, 3] = [0, 0, 15.0 - 0.6 * cfg.lin_tol]  # touching within lin_tol: the nudge may push in, still ok
     assert chk.check(floor, ["Block"])[0] and chk.empty_booleans == 0
+
+
+def test_shallow_penetration_below_the_volume_threshold_is_measured(tmp_path, cfg):
+    # Seating needs true contact: a common volume below common_volume_rel * part volume (here
+    # 1e-4 * 1825 mm3 = 0.18 mm3, i.e. 3 um over the 61 mm2 peg end) is negligible for acceptance but
+    # its depth is still reported, exactly (B-rep distance, not the sagging mesh).
+    part, insts = _block_and_peg(tmp_path, cfg)
+    chk = InterferenceChecker(part, insts, cfg, cfg.bands(L=20.0))
+    for p in (0.002, 0.02):
+        T = np.eye(4)
+        T[:3, 3] = [0, 0, 15.0 - p]
+        ok, vol, depth, _ = chk.check(T, ["Block"])
+        assert ok and depth == pytest.approx(p, abs=2e-4) and vol == pytest.approx(7.8 * 7.8 * p, rel=0.02)
 
 
 @pytest.mark.lathe

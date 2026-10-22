@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from OCP.BRep import BRep_Tool
+from OCP.BRep import BRep_Builder, BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Surface
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
 from OCP.BRepBndLib import BRepBndLib
@@ -40,7 +40,7 @@ from OCP.TDocStd import TDocStd_Document
 from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_IN, TopAbs_REVERSED, TopAbs_SOLID
 from OCP.TopExp import TopExp
 from OCP.TopLoc import TopLoc_Location
-from OCP.TopoDS import TopoDS
+from OCP.TopoDS import TopoDS, TopoDS_Compound
 from OCP.XCAFDoc import XCAFDoc_DocumentTool
 
 
@@ -287,11 +287,29 @@ def volume(shape) -> float:
     return abs(g.Mass())
 
 
-def common_volume(a, b) -> float:
+def common(a, b) -> tuple[float, tuple[np.ndarray, np.ndarray] | None]:
+    """Volume and bounding box (None if empty) of the boolean common of two solids."""
     op = BRepAlgoAPI_Common(a, b)
     if not op.IsDone():
         raise OccError("boolean common failed")
-    return volume(op.Shape())
+    s = op.Shape()
+    v = volume(s)
+    return v, (bbox(s) if v > 0 else None)
+
+
+def common_volume(a, b) -> float:
+    return common(a, b)[0]
+
+
+def face_compound(shape):
+    """The faces of a shape as a plain compound: distances to it are distances to the boundary,
+    also for points inside a solid."""
+    comp = TopoDS_Compound()
+    builder = BRep_Builder()
+    builder.MakeCompound(comp)
+    for f in faces(shape):
+        builder.Add(comp, f)
+    return comp
 
 
 def points_inside(solid, pts: np.ndarray, tol: float = 1e-6) -> np.ndarray:

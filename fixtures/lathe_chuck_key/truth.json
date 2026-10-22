@@ -1,0 +1,16 @@
+{
+  "scenario": "lathe_chuck_key",
+  "assembly_path_env": "AUTOMATE_LATHE",
+  "assembly_path_default": "/Users/sidgraph/cad_design/lathe-wm290-1.snapshot.7/WM290V_RedrawStart.stp",
+  "extract_instance": "TOS Svitavy 125.1/Assem1.1/Key.1",
+  "faces": [1, 3, 15, 17],
+  "expected": [
+    {"instance": "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.1", "count": 1, "verdict": "EXACT_FIT", "motion": "PRISMATIC"},
+    {"instance": "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.2", "count": 1, "verdict": "EXACT_FIT", "motion": "PRISMATIC"},
+    {"instance": "TOS Svitavy 125.1/Assem1.1/Pinion M1.8 10T.3", "count": 1, "verdict": "EXACT_FIT", "motion": "PRISMATIC"}
+  ],
+  "forbidden": [],
+  "self_instance": "TOS Svitavy 125.1/Assem1.1/Key.1",
+  "seed": null,
+  "notes": "The brief's own example. Key tip 7.8 mm across flats, pinion sockets 8.2 mm (0.2 mm/side). Key.1 is seated in Pinion.1 (in-situ self-check). Any match outside the three pinions counts as a false positive."
+}

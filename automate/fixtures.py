@@ -110,13 +110,16 @@ def _vice(channel: float, zero_gap: bool):
 def _keyed_shaft():
     def shaft_with_pocket(width: float):
         shaft = Cylinder(15, 120, align=MIN)
-        return shaft - Pos(16, 0, 60) * _stadium(width, 40, 10)        # pocket floor at x = 11
+        # pocket floor at x = 10: walls 4.46 mm high at y = +-4, i.e. > half the 7 mm key side (overlap_min)
+        return shaft - Pos(15, 0, 60) * _stadium(width, 40, 10)
 
     shaft = shaft_with_pocket(8.0)
     shaft2 = shaft_with_pocket(12.0)
     key = _stadium(8.0, 40, 7)                                          # x in [-3.5, 3.5]; bottom x = -3.5
-    hub = Cylinder(30, 60, align=MIN) - Cylinder(15, 60, align=MIN) - Pos(16.15, 0, 30) * Box(4.3, 8, 60)
-    children = [_label(shaft, "Shaft"), _label(Pos(0, 0, 30) * hub, "Hub"),
+    # a separate hub (not mounted on the shaft, so the two mates are independent) with an 80 mm through
+    # keyway: inverted key (bottom on the roof) slides 80 - 32 + slack > 2 delta = 40 mm
+    hub = Cylinder(30, 80, align=MIN) - Cylinder(15, 80, align=MIN) - Pos(16.15, 0, 40) * Box(4.3, 8, 80)
+    children = [_label(shaft, "Shaft"), _label(Pos(0, -160, 0) * hub, "Hub"),
                 _label(Pos(0, 120, 0) * shaft2, "Shaft2"), _label(Pos(0, -80, 0) * key, "Key")]
 
     def pred(stype, prm, n, c):
@@ -125,7 +128,8 @@ def _keyed_shaft():
     truth = {"expected": [{"instance": "Shaft", "count": 1, "verdict": "EXACT_FIT", "motion": "PRISMATIC"},
                           {"instance": "Hub", "count": 1, "verdict": "SLIDING_FIT", "motion": "PRISMATIC"}],
              "forbidden": ["Shaft2"], "self_instance": "Key",
-             "notes": "key 8x7x40 (rounded ends); shaft closed pocket 8 wide; hub through keyway 8 wide, 60 long; Shaft2 pocket 12 wide"}
+             "notes": "key 8x7x40 (rounded ends); shaft closed pocket 8 wide, floor 4.46 below the surface at the walls; "
+                      "separate hub with through keyway 8 wide, 80 long; Shaft2 pocket 12 wide"}
     return children, key, pred, truth
 
 
@@ -153,7 +157,7 @@ def _pulley_dshaft():
 
 _BUILDERS = {
     "chuck4": _chuck4,
-    "vice_clearance": lambda: _vice(20.2, zero_gap=False),
+    "vice_clearance": lambda: _vice(20.4, zero_gap=False),
     "vice_zero_gap": lambda: _vice(20.0, zero_gap=True),
     "keyed_shaft": _keyed_shaft,
     "pulley_dshaft": _pulley_dshaft,

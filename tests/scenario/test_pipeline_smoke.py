@@ -22,6 +22,9 @@ def test_chuck4_end_to_end(chuck4, tmp_path, cfg):
     assert per == Counter({"Body": 4})
     assert {m.verdict for m in res.matches} == {Verdict.EXACT_FIT}
     assert all(m.motion.value == "PRISMATIC" for m in res.matches)
+    # seated on the socket floor at true contact, not i_max (0.1 mm) inside it: common volume below
+    # lin_tol over the 7.8 x 7.8 tip (the boolean seat gave ~0.1 mm x 61 mm2)
+    assert all(m.interference_volume < 7.8 * 7.8 * cfg.lin_tol for m in res.matches)
     for f in ("matches.json", "rejections.json", "run.json", "scene.glb", "render_overview.png"):
         assert (tmp_path / "out" / f).exists()
     run = json.loads((tmp_path / "out" / "run.json").read_text())

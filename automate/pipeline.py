@@ -2,6 +2,7 @@
 de-duplicate, self-check, write outputs."""
 from __future__ import annotations
 
+import math
 import time
 from collections import Counter
 from dataclasses import dataclass, field
@@ -122,9 +123,15 @@ def _evaluate(h: Hypothesis, desc: Descriptor, index: TargetIndex, bands: Bands,
     targets = [[index.lf(iid, lid) for iid, lid in h.corr[k]] for k in range(n)]
     T = h.T
     sel_w = [transform_lf(s, T) for s in desc.selected]
-    _, reason, measured = evaluate_contacts(sel_w, targets, bands)
+    ev0, reason, measured = evaluate_contacts(sel_w, targets, bands)
     if reason in (ReasonCode.GAP_OUT_OF_BAND, ReasonCode.INTERFERENCE, ReasonCode.NORMALS_NOT_OPPOSED):
         return _rej(reason, h, instances, measured, bands.as_dict())
+    # Seats and travel stops use true contact: a position is blocked once the part penetrates beyond
+    # lin_tol (or the common volume stops being negligible), so a bottomed key rests on the floor
+    # rather than i_max inside it. A press fit (selected faces themselves overlap by more than
+    # eps_exact) penetrates at every position along its free directions, so it keeps the i_max band.
+    gmin0 = min(e.gap_min for e in ev0.values())
+    allow = bands.lin_tol if gmin0 >= -bands.eps_exact else bands.i_max
     J = np.vstack([contact_rows(t.surface, sw.samples, bands.L) for sw, ts in zip(sel_w, targets) for t in ts])
     N = free_twists(J, cfg.sigma_tol)
     motion = classify_motion(N)
@@ -133,15 +140,19 @@ def _evaluate(h: Hypothesis, desc: Descriptor, index: TargetIndex, bands: Bands,
     def min_ov(TT: np.ndarray) -> float:
         return min(overlap(transform_lf(s, TT), t) for s, t in zip(desc.selected, targets))
 
-    def interferes(TT: np.ndarray) -> bool:
-        return not checker.check(TT, h.instance_ids)[0]
+    def penetration(TT: np.ndarray) -> float:
+        ok, _, depth, _, failed = checker.check(TT, h.instance_ids)
+        if failed or (not ok and depth is None):
+            return math.inf
+        return float(depth or 0.0)
 
     travels, two_sided = [], False
     tgt_v = np.vstack([t.verts for ts in targets for t in ts])
     for u in Tb.T:
         selv = np.vstack([transform_lf(s, T).verts for s in desc.selected]) @ u
         tv = tgt_v @ u
-        tr = travel_along(min_ov, interferes, T, u, bands, cfg, (selv.min(), selv.max()), (tv.min(), tv.max()))
+        tr = travel_along(min_ov, penetration, T, u, bands, cfg, (selv.min(), selv.max()), (tv.min(), tv.max()),
+                          allow=allow)
         if isinstance(tr, ReasonCode):
             return _rej(tr, h, instances)
         T = shifted(T, u, tr.seat)

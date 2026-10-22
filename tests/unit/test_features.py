@@ -41,3 +41,53 @@ def test_same_surface():
     p2 = Surface("plane", np.array([5.0, 0, 0]), Z, None, 0)
     p3 = Surface("plane", np.array([0, 0, 1.0]), Z, None, 0)
     assert same_surface(p1, p2, 0.005, 0.01) and not same_surface(p1, p3, 0.005, 0.01)
+
+
+from build123d import Box, Cone, Cylinder, Sphere  # noqa: E402
+
+from automate.config import load_config  # noqa: E402
+from automate.features import featurise_shape  # noqa: E402
+
+CFG = load_config()
+
+
+def _feat(shape):
+    return featurise_shape(shape.wrapped, CFG, CFG.lin_tol)
+
+
+def test_box_with_hole_features():
+    feats, logical, f2l = _feat(Box(20, 20, 20) - Cylinder(4, 30))
+    kinds = sorted(l.surface.stype for l in logical)
+    assert kinds.count("plane") == 6 and kinds.count("cylinder") == 1
+    hole = [l for l in logical if l.surface.stype == "cylinder"][0]
+    assert hole.surface.convexity == -1 and hole.surface.size == pytest.approx(4.0)
+    for f in feats:
+        assert f.weights.sum() == pytest.approx(f.area, rel=1e-6)
+        assert len(f.samples) <= CFG.n_samples_per_face
+        c = f.verts[f.tris].mean(axis=1)
+        tn = np.cross(f.verts[f.tris[:, 1]] - f.verts[f.tris[:, 0]], f.verts[f.tris[:, 2]] - f.verts[f.tris[:, 0]])
+        ref = f.normals.mean(axis=0) if f.surface.stype == "plane" else None
+        if ref is not None:
+            assert np.all(tn @ ref > 0)            # triangles wound outward
+    assert set(f2l) == {f.face_id for f in feats}
+
+
+def test_shaft_cone_sphere_convexity():
+    _, lc, _ = _feat(Cylinder(5, 20))
+    assert [l.surface.convexity for l in lc if l.surface.stype == "cylinder"] == [1]
+    _, lk, _ = _feat(Cone(10, 4, 12))
+    cone = [l for l in lk if l.surface.stype == "cone"][0]
+    assert cone.surface.convexity == 1 and cone.surface.size == pytest.approx(math.atan(6 / 12))
+    _, ls, _ = _feat(Sphere(5))
+    assert ls[0].surface.stype == "sphere" and ls[0].surface.convexity == 1
+
+
+def test_disjoint_coplanar_faces_not_merged():
+    # two separate blind holes on the same face: their floors are coplanar but not adjacent
+    from build123d import Pos
+
+    shape = Box(40, 20, 10) - Pos(-10, 0, 3) * Box(6, 6, 6) - Pos(10, 0, 3) * Box(6, 6, 6)
+    _, logical, _ = _feat(shape)
+    floors = [l for l in logical if l.surface.stype == "plane" and l.surface.direction[2] > 0.99
+              and abs(l.surface.point[2] - 0.0) < 1e-6]
+    assert len(floors) == 2

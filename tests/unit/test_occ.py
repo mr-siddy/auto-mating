@@ -84,6 +84,17 @@ def test_booleans_classify_distance():
     assert lo[0] == pytest.approx(90, abs=1e-6)
 
 
+def test_common_bbox_and_boundary_distance_inside():
+    a = Box(20, 20, 20).wrapped
+    b = Box(20, 20, 20).moved(Location((5, 0, 0))).wrapped
+    vol, (lo, hi) = occ.common(a, b)
+    assert vol == pytest.approx(6000, rel=1e-6) and lo[0] == pytest.approx(-5, abs=1e-5) and hi[0] == pytest.approx(10, abs=1e-5)
+    far = Box(1, 1, 1).moved(Location((50, 0, 0))).wrapped
+    assert occ.common(a, far) == (0.0, None)
+    d = occ.distance_to(occ.face_compound(a), np.array([[0.0, 0, 9.5], [0, 0, 0], [30, 0, 0]]))
+    assert d == pytest.approx([0.5, 10.0, 20.0])            # inside points: distance to the boundary
+
+
 def test_shape_stats():
     s = occ.shape_stats(Box(10, 10, 10).wrapped)
     assert s["n_faces"] == 6 and s["n_solids"] == 1 and s["volume"] == pytest.approx(1000)

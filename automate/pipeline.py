@@ -2,6 +2,7 @@
 de-duplicate, self-check, write outputs."""
 from __future__ import annotations
 
+import math
 import time
 from collections import Counter
 from dataclasses import dataclass, field
@@ -62,9 +63,7 @@ class _Checker:
 
     - per-pose cache and call statistics;
     - an OCCT boolean exception counts as interfering (the pose cannot be verified) and is logged;
-    - a pass is confirmed at a pose translated by lin_tol: BRepAlgoAPI_Common occasionally returns an
-      empty result for a deeply interfering pose (measured on the lathe: a flipped key 1.4 mm inside a
-      pinion, volume 0 at one position and ~3850 mm3 at its neighbours); the failing answer wins;
+    - (empty booleans for deep poses are caught inside verify.InterferenceChecker itself);
     - depth pruning: translating the part by d changes the depth of every probe by at most d, so a pose
       within (depth - i_max - mesh deflection) of a known interfering pose with the same rotation
       interferes too and is answered without OCCT.
@@ -73,10 +72,8 @@ class _Checker:
     def __init__(self, checker: InterferenceChecker, bands: Bands, cfg: Config) -> None:
         self.checker, self.bands = checker, bands
         self.margin = bands.i_max + cfg.mesh_linear_deflection
-        self.nudge = np.array([1.0, 2.0 ** 0.5, 3.0 ** 0.5]) / 6.0 ** 0.5 * bands.lin_tol
         self.calls = 0
         self.pruned = 0
-        self.inconsistent = 0
         self.seconds = 0.0
         self.failures: list[str] = []
         self.stats: dict[str, dict] = {}
@@ -110,13 +107,6 @@ class _Checker:
                 self.pruned += 1
                 return False, None, depth - float(np.linalg.norm(T[:3, 3] - p)), False, False
         r = self._raw(T, ids)
-        if r[0]:
-            T2 = T.copy()
-            T2[:3, 3] += self.nudge
-            r2 = self._raw(T2, ids)
-            if not r2[0]:
-                self.inconsistent += 1
-                r = r2
         if not r[0] and r[2] is not None and r[2] > self.margin:
             deep.append((T[:3, :3].copy(), T[:3, 3].copy(), float(r[2])))
         return r
@@ -133,9 +123,15 @@ def _evaluate(h: Hypothesis, desc: Descriptor, index: TargetIndex, bands: Bands,
     targets = [[index.lf(iid, lid) for iid, lid in h.corr[k]] for k in range(n)]
     T = h.T
     sel_w = [transform_lf(s, T) for s in desc.selected]
-    _, reason, measured = evaluate_contacts(sel_w, targets, bands)
+    ev0, reason, measured = evaluate_contacts(sel_w, targets, bands)
     if reason in (ReasonCode.GAP_OUT_OF_BAND, ReasonCode.INTERFERENCE, ReasonCode.NORMALS_NOT_OPPOSED):
         return _rej(reason, h, instances, measured, bands.as_dict())
+    # Seats and travel stops use true contact: a position is blocked once the part penetrates beyond
+    # lin_tol (or the common volume stops being negligible), so a bottomed key rests on the floor
+    # rather than i_max inside it. A press fit (selected faces themselves overlap by more than
+    # eps_exact) penetrates at every position along its free directions, so it keeps the i_max band.
+    gmin0 = min(e.gap_min for e in ev0.values())
+    allow = bands.lin_tol if gmin0 >= -bands.eps_exact else bands.i_max
     J = np.vstack([contact_rows(t.surface, sw.samples, bands.L) for sw, ts in zip(sel_w, targets) for t in ts])
     N = free_twists(J, cfg.sigma_tol)
     motion = classify_motion(N)
@@ -144,15 +140,19 @@ def _evaluate(h: Hypothesis, desc: Descriptor, index: TargetIndex, bands: Bands,
     def min_ov(TT: np.ndarray) -> float:
         return min(overlap(transform_lf(s, TT), t) for s, t in zip(desc.selected, targets))
 
-    def interferes(TT: np.ndarray) -> bool:
-        return not checker.check(TT, h.instance_ids)[0]
+    def penetration(TT: np.ndarray) -> float:
+        ok, _, depth, _, failed = checker.check(TT, h.instance_ids)
+        if failed or (not ok and depth is None):
+            return math.inf
+        return float(depth or 0.0)
 
     travels, two_sided = [], False
     tgt_v = np.vstack([t.verts for ts in targets for t in ts])
     for u in Tb.T:
         selv = np.vstack([transform_lf(s, T).verts for s in desc.selected]) @ u
         tv = tgt_v @ u
-        tr = travel_along(min_ov, interferes, T, u, bands, cfg, (selv.min(), selv.max()), (tv.min(), tv.max()))
+        tr = travel_along(min_ov, penetration, T, u, bands, cfg, (selv.min(), selv.max()), (tv.min(), tv.max()),
+                          allow=allow)
         if isinstance(tr, ReasonCode):
             return _rej(tr, h, instances)
         T = shifted(T, u, tr.seat)
@@ -294,7 +294,8 @@ def run_match(part_path, face_ids: list[int], assembly_path, out_dir: Path, cfg:
     counts = {"instances": len(instances), "target_logical_faces": len(index.faces), "self_instances": self_ids,
               "hypotheses": n_hyp, "accepted": len(matches), "rejected": dict(rejlog.counts),
               "interference_checks": checker.calls, "interference_pruned": checker.pruned,
-              "interference_inconsistent": checker.inconsistent, "interference_s": round(checker.seconds, 3),
+              "interference_rechecks": checker.checker.rechecks,
+              "interference_empty_booleans": checker.checker.empty_booleans, "interference_s": round(checker.seconds, 3),
               "interference_by_instance": checker.stats}
     log_lines.extend(checker.failures)
     if desc.degenerate:

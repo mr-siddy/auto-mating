@@ -22,6 +22,9 @@ def test_chuck4_end_to_end(chuck4, tmp_path, cfg):
     assert per == Counter({"Body": 4})
     assert {m.verdict for m in res.matches} == {Verdict.EXACT_FIT}
     assert all(m.motion.value == "PRISMATIC" for m in res.matches)
+    # seated on the socket floor at true contact, not i_max (0.1 mm) inside it: common volume below
+    # lin_tol over the 7.8 x 7.8 tip (the boolean seat gave ~0.1 mm x 61 mm2)
+    assert all(m.interference_volume < 7.8 * 7.8 * cfg.lin_tol for m in res.matches)
     for f in ("matches.json", "rejections.json", "run.json", "scene.glb", "render_overview.png"):
         assert (tmp_path / "out" / f).exists()
     run = json.loads((tmp_path / "out" / "run.json").read_text())
@@ -73,14 +76,13 @@ def _pose(z):
     return T
 
 
-def test_checker_confirms_passes_and_survives_boolean_failures(cfg):
+def test_checker_survives_boolean_failures(cfg):
+    # (the empty-boolean guard moved into verify.InterferenceChecker; see tests/unit/test_verify.py)
     from automate.pipeline import _Checker
 
     b = cfg.bands(L=17.0)
-    ck = _Checker(_FakeChecker(bogus_z=-2.0, boom_z=-7.0), b, cfg)
-    assert ck.check(_pose(1.0), ["P"])[0]                        # genuine pass, confirmed at a nudged pose
-    assert not ck.check(_pose(-2.0), ["P"])[0]                   # bogus empty boolean: the nudged pose wins
-    assert ck.inconsistent == 1
+    ck = _Checker(_FakeChecker(boom_z=-7.0), b, cfg)
+    assert ck.check(_pose(1.0), ["P"])[0]
     ok, _, _, _, failed = ck.check(_pose(-7.0), ["P"])
     assert not ok and failed and ck.failures                     # OCCT exception -> interfering, logged
 

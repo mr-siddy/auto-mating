@@ -238,6 +238,14 @@ class InterferenceChecker:
     common_volume_rel * part.volume triggers probing: part mesh vertices + face samples moved by T
     that lie inside a target give depth = max distance to that target's boundary; fail if > i_max.
     Sheet targets are skipped and reported as unverified.
+
+    Empty-boolean guard: BRepAlgoAPI_Common occasionally returns an empty result (IsDone, volume 0)
+    for a deeply interfering pose (measured on the lathe: the flipped key ~1.4 mm into a pinion, volume
+    0 at one position and ~3700-3900 mm3 at its 0.85 mm neighbours). So a negligible volume is
+    confirmed by a second boolean at the pose translated by lin_tol, unless the two bounding boxes
+    overlap too thinly to hide a penetration deeper than i_max. If the second volume is not negligible,
+    the depth is measured by probing at T itself (the point classifier does not use the boolean), so a
+    genuine touching contact that the nudge pushes into still passes.
     """
 
     def __init__(self, part: Instance, instances: dict[str, Instance], cfg: Config, bands: Bands,
@@ -248,9 +256,13 @@ class InterferenceChecker:
         if len(P) > max_probes:
             P = P[np.unique(np.linspace(0, len(P) - 1, max_probes).round().astype(int))]
         self.probes = P
+        self.nudge = np.array([1.0, 2.0 ** 0.5, 3.0 ** 0.5]) / 6.0 ** 0.5 * bands.lin_tol
+        self.rechecks = 0           # second booleans run to confirm a negligible volume
+        self.empty_booleans = 0     # negligible volume at T contradicted by the probes (bogus empty result)
         self._world: dict[str, object] = {}
         self._boxes: dict[str, tuple[np.ndarray, np.ndarray] | None] = {}
         self._dist: dict[str, _MeshDistance | None] = {}       # per shape_key, in the target's part frame
+        self._faces: dict[str, object] = {}                    # per instance, world-located face compound
 
     def _target(self, iid: str):
         if iid not in self._world:
@@ -275,11 +287,52 @@ class InterferenceChecker:
             return occ.distance_to(occ.transform_shape(inst.shape, inst.world), pts_world)
         return md(transform_points(np.linalg.inv(inst.world), pts_world))
 
+    def may_hide(self, mbox: tuple[np.ndarray, np.ndarray], box: tuple[np.ndarray, np.ndarray]) -> bool:
+        """Can the bounding-box overlap contain a penetration deeper than i_max? A probe at depth d
+        has a ball of radius d inside the target's box and lies in the part's box, so along every axis
+        the overlap is at least min(part extent, d) long."""
+        ext = np.minimum(mbox[1], box[1]) - np.maximum(mbox[0], box[0])
+        return bool(np.all(ext >= np.minimum(mbox[1] - mbox[0], self.bands.i_max)))
+
+    def _faces_of(self, iid: str):
+        if iid not in self._faces:
+            self._faces[iid] = occ.face_compound(self._target(iid)[0])
+        return self._faces[iid]
+
+    def _probe_depth(self, iid: str, cand: np.ndarray, floor: float, exact: bool) -> float:
+        """Max boundary distance over the probes in `cand` that lie inside target iid. Probes are
+        classified (the costly OCCT call) in order of decreasing mesh boundary distance and the first
+        batch with an inside probe gives the answer; probes not deeper than `floor` are skipped.
+        exact: the inside probes' distances are measured on the B-rep faces instead of the mesh (the
+        mesh sags by up to mesh_linear_deflection on curved faces, too coarse at the lin_tol scale)."""
+        if len(cand) == 0:
+            return 0.0
+        inst = self.instances[iid]
+        dist = self._boundary_distance(inst, cand)
+        order = np.argsort(-dist)
+        order = order[dist[order] > floor]
+        for s in range(0, len(order), _CLASSIFY_BATCH):
+            idx = order[s:s + _CLASSIFY_BATCH]
+            inside = occ.points_inside(self._target(iid)[0], cand[idx])
+            if inside.any():
+                if exact:
+                    return float(occ.distance_to(self._faces_of(iid), cand[idx][inside]).max())
+                return float(dist[idx][inside].max())
+        return 0.0
+
     def check(self, T: np.ndarray, target_ids: list[str]) -> tuple[bool, float | None, float | None, bool]:
+        """(ok, common volume, penetration depth, unverified).
+
+        ok: every target's common volume is negligible (<= common_volume_rel * part volume) or its
+        depth is <= i_max. depth: the deepest probe over all targets; for a negligible but non-empty
+        common it is still measured (exactly, on the B-rep), so callers can tell a touching contact
+        (depth ~0) from a shallow penetration without it affecting `ok`."""
         moved = occ.transform_shape(self.part.shape, T)
         mbox = occ.bbox(moved)
-        probes = None
-        total, depth, unverified, checked = 0.0, 0.0, False, False
+        thr = self.cfg.common_volume_rel * max(self.part.volume, 1e-12)
+        tol = self.bands.lin_tol
+        probes, nudged = None, None
+        total, depth, fail_depth, unverified, checked = 0.0, 0.0, 0.0, False, False
         for iid in target_ids:
             inst = self.instances[iid]
             if inst.is_sheet:
@@ -289,25 +342,32 @@ class InterferenceChecker:
             checked = True
             if box is None or mbox is None or np.any(mbox[0] > box[1]) or np.any(box[0] > mbox[1]):
                 continue
-            vol = occ.common_volume(moved, shape)
+            vol, cbox = occ.common(moved, shape)
+            suspect, vol2 = False, 0.0
+            if vol <= thr and cbox is None and self.may_hide(mbox, box):
+                if nudged is None:
+                    T2 = np.array(T, float).copy()
+                    T2[:3, 3] += self.nudge
+                    nudged = occ.transform_shape(self.part.shape, T2)
+                self.rechecks += 1
+                vol2 = occ.common(nudged, shape)[0]
+                suspect = vol2 > thr               # then measure the depth at T itself, by probing
             total += vol
-            if vol <= self.cfg.common_volume_rel * max(self.part.volume, 1e-12):
+            if cbox is None and not suspect:
                 continue
             if probes is None:
                 probes = transform_points(T, self.probes) if len(self.probes) else np.zeros((0, 3))
-            cand = probes[np.all((probes >= box[0]) & (probes <= box[1]), axis=1)]
-            if len(cand) == 0:
-                continue
-            # Depth = max boundary distance over probes inside the target. Classify (the costly OCCT
-            # call) in order of decreasing boundary distance: the first inside probe found is the max.
-            dist = self._boundary_distance(inst, cand)
-            order = np.argsort(-dist)
-            order = order[dist[order] > depth]                  # cannot raise the running maximum
-            for s in range(0, len(order), _CLASSIFY_BATCH):
-                idx = order[s:s + _CLASSIFY_BATCH]
-                inside = occ.points_inside(shape, cand[idx])
-                if inside.any():
-                    depth = max(depth, float(dist[idx][inside].max()))
-                    break
-        ok = depth <= self.bands.i_max
+            # an inside probe lies on the part's surface inside the target, i.e. in the common solid
+            lo, hi = (np.maximum(box[0], cbox[0] - tol), np.minimum(box[1], cbox[1] + tol)) if cbox else box
+            cand = probes[np.all((probes >= lo) & (probes <= hi), axis=1)]
+            if vol > thr or suspect:
+                d = self._probe_depth(iid, cand, fail_depth, exact=False)
+                fail_depth = max(fail_depth, d)
+                if suspect and d > self.bands.i_max:
+                    self.empty_booleans += 1
+                    total += vol2 - vol            # the empty result was wrong: report the nudged volume
+            else:
+                d = self._probe_depth(iid, cand, -1.0, exact=True)
+            depth = max(depth, d)
+        ok = fail_depth <= self.bands.i_max
         return ok, (total if checked else None), (depth if checked else None), unverified

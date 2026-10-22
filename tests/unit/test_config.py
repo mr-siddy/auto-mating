@@ -13,7 +13,7 @@ def test_default_config_loads_and_bands_scale_with_L():
     assert b.i_max == pytest.approx(0.1)             # max(0.1, 0.005*17)
     assert b.ang_tol == pytest.approx(math.radians(0.5))
     assert b.lin_tol == pytest.approx(0.005)
-    assert b.delta(13.0) == pytest.approx(6.5)       # max(2, 0.5*13)
+    assert b.delta(13.0) == pytest.approx(3.25)      # max(2, 0.25*13)
     assert b.delta(1.0) == pytest.approx(2.0)
 
 

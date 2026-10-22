@@ -149,7 +149,10 @@ def _pulley_dshaft():
         flat = stype == "plane" and n[0] < -0.99
         return bore or flat
 
-    truth = {"expected": [{"instance": "Motor", "count": 1, "verdict": "EXACT_FIT", "motion": "PRISMATIC"}],
+    # The D-bore can slide 17.5 mm along the 30 mm shaft (no set screw, zero modelled clearance): with
+    # slide_rel 0.25 that is >= 2*delta = 12.5 mm, so it is a modelled-zero-gap sliding fit.
+    truth = {"expected": [{"instance": "Motor", "count": 1, "verdict": "SLIDING_FIT", "motion": "PRISMATIC",
+                           "modelled_zero_gap": True}],
              "forbidden": ["Motor2", "Motor3"], "self_instance": "Pulley",
              "notes": "D-bore 24/flat 10.5 on D-shaft 24/flat 10.5, shaft 30 long, pulley 25; Motor2 shaft 26; Motor3 no flat"}
     return children, pulley, pred, truth

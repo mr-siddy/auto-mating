@@ -12,7 +12,7 @@ interference_rel: 0.005
 common_volume_rel: 1.0e-4       # common volume below this fraction of the part volume is ignored
 overlap_min: 0.5                # min fraction of each selected face in contact
 slide_abs: 2.0                  # delta(u) = max(abs, rel * extent of selected faces along u)
-slide_rel: 0.5
+slide_rel: 0.25                # sliding iff travel interval >= 2*delta = half the selected faces' extent along u
 travel_max_L: 20                # travel search limit in multiples of L
 n_samples_per_face: 256
 mesh_linear_deflection: 0.1
